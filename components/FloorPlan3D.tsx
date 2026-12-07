@@ -1,6 +1,5 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import {
   formatSeatSelection,
   SEAT_BY_ID,
@@ -118,7 +117,6 @@ export default function FloorPlan3D({
         } ${stateClass}`}
       >
         <span className={styles.seatText}>
-          {isSelected && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
           <span>{seat.shortLabel}</span>
         </span>
       </button>
