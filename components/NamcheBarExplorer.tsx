@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Search, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Search, ArrowUpRight } from 'lucide-react';
 import type { MenuItem } from '@/lib/db';
-import { ALCOHOLIC_CATEGORIES, isAlcoholicCategory } from '@/lib/bar';
+import { isAlcoholicCategory } from '@/lib/bar';
 import { money } from './Shared';
 import styles from './NamcheBarExplorer.module.css';
 
@@ -104,7 +104,7 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
       </div>
 
       <p className={styles.count} aria-live="polite">
-        Showing {visible.length} bar selections · Ask our bartender for pours &amp; seasonal features
+        {visible.length} bar selections · Ask our bartender for pours &amp; seasonal features
       </p>
 
       {visible.length === 0 ? (
@@ -131,10 +131,7 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
             const meta = CATEGORY_LABELS[cat];
 
             return (
-              <section
-                key={cat}
-                className={`${styles.section} ${alcoholic ? styles.loungeSection : styles.refreshSection}`}
-              >
+              <section key={cat} className={styles.section}>
                 <div className={styles.sectionHeader}>
                   <div>
                     <span className={styles.sectionTag}>
@@ -150,11 +147,7 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
 
                 <div className={styles.cardGrid}>
                   {groupItems.map(item => (
-                    <article
-                      key={item.id}
-                      id={item.id}
-                      className={`${styles.card} ${alcoholic ? styles.loungeCard : styles.lightCard}`}
-                    >
+                    <article key={item.id} id={item.id} className={styles.card}>
                       {item.image_id && (
                         <div className={styles.cardPhoto}>
                           <img
@@ -162,9 +155,6 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
                             alt={item.name}
                             loading="lazy"
                           />
-                          <span className={styles.photoPill}>
-                            {alcoholic ? 'Served at the Bar' : item.price !== null ? money(item.price) : 'Dine-In'}
-                          </span>
                         </div>
                       )}
                       <div className={styles.cardBody}>
@@ -173,10 +163,7 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
                           {!alcoholic && item.price !== null ? (
                             <span className={styles.priceBadge}>{money(item.price)}</span>
                           ) : (
-                            <span className={styles.barBadge}>
-                              <Sparkles size={12} aria-hidden="true" />
-                              {ALCOHOLIC_CATEGORIES.has(item.category) ? 'At the Bar' : 'Dine-In'}
-                            </span>
+                            <span className={styles.barTag}>{alcoholic ? 'At the Bar' : 'Dine-In'}</span>
                           )}
                         </div>
                         {item.description && <p className={styles.cardDesc}>{item.description}</p>}
@@ -196,7 +183,7 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
         <div>
           <span className="eyebrow">NAMCHE BAR · 1230 WELLINGTON ST. W</span>
           <h2>Ready for a table or a seat at the bar?</h2>
-          <p>Choose your booth, dining table, or bar counter seat on our interactive 3D floor map.</p>
+          <p>Select your individual seat at a table or at Namche Bar on our interactive floor map.</p>
         </div>
         <div className={styles.ctaButtons}>
           <Link href="/reservations" className="button gold">

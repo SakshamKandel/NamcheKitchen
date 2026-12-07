@@ -17,9 +17,8 @@ export default async function Home() {
         <div className="hero-shade" />
         <div className="hero-content">
           <Link href="/namche-bar" className="hero-bar-pill">
-            <span className="hero-bar-dot" aria-hidden="true" />
             Fully Licensed · Namche Bar Open
-            <ArrowUpRight size={15} />
+            <ArrowUpRight size={14} />
           </Link>
           <span className="eyebrow">NAMASTE &amp; WELCOME</span>
           <h1>

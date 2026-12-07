@@ -1,8 +1,8 @@
 .section {
-  background: linear-gradient(135deg, #102a23 0%, #15382e 55%, #0e241e 100%);
-  color: #f5f2e9;
-  border-top: 1px solid rgba(233, 180, 97, 0.2);
-  border-bottom: 1px solid rgba(233, 180, 97, 0.16);
+  background: var(--green);
+  color: var(--cream);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .grid {
@@ -16,22 +16,21 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 18px;
+  gap: 16px;
 }
 
 .heading {
-  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
   line-height: 1.12;
   margin: 4px 0 0;
-  color: #f5f2e9;
+  color: var(--cream);
 }
 
 .tagline {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  color: #e9b461;
+  font-weight: 500;
+  color: var(--gold);
 }
 
 .lead {
@@ -48,31 +47,23 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .pills li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 13px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(233, 180, 97, 0.28);
-  color: #f6eed9;
+  padding: 7px 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(245, 242, 233, 0.24);
+  color: #f2eee0;
   font-size: 13px;
   font-weight: 500;
-}
-
-.pills svg {
-  color: #e9b461;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   margin-top: 6px;
 }
 
@@ -80,64 +71,46 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(233, 180, 97, 0.65);
-  color: #f6e7c6;
+  padding: 9px 0;
+  border-bottom: 1px solid currentColor;
+  color: var(--cream);
   font-size: 14px;
   font-weight: 600;
 }
 
 .seatLink:hover {
-  color: #e9b461;
+  color: var(--gold);
 }
 
 .media {
   position: relative;
-  padding-bottom: 34px;
+  padding-bottom: 28px;
 }
 
 .mainPhotoWrap {
-  position: relative;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid rgba(233, 180, 97, 0.32);
-  box-shadow: 0 24px 50px rgba(4, 15, 11, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .mainPhotoWrap img {
-  height: 410px;
+  height: 390px;
   width: 100%;
   object-fit: cover;
 }
 
-.photoTag {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: rgba(16, 42, 35, 0.88);
-  border: 1px solid rgba(233, 180, 97, 0.5);
-  color: #f8ecd2;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
 .insetPhotoWrap {
   position: absolute;
-  right: -14px;
+  right: -10px;
   bottom: 0;
-  width: 44%;
-  border-radius: 8px;
+  width: 42%;
+  border-radius: 4px;
   overflow: hidden;
-  border: 2px solid #e9b461;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--cream);
 }
 
 .insetPhotoWrap img {
-  height: 150px;
+  height: 140px;
   width: 100%;
   object-fit: cover;
 }
@@ -145,7 +118,7 @@
 @media (max-width: 960px) {
   .grid {
     grid-template-columns: 1fr;
-    gap: 34px;
+    gap: 32px;
   }
   .insetPhotoWrap {
     right: 12px;
@@ -157,7 +130,7 @@
     padding-bottom: 0;
   }
   .mainPhotoWrap img {
-    height: 290px;
+    height: 280px;
   }
   .insetPhotoWrap {
     display: none;

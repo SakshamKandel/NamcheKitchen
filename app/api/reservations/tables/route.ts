@@ -1,4 +1,4 @@
-import { getBookedTablesForSlot } from '@/lib/reservations';
+import { getBookedSeatsForSlot } from '@/lib/reservations';
 import { isCalendarDate } from '@/lib/reservation-dates';
 
 export const runtime = 'nodejs';
@@ -19,14 +19,14 @@ export async function GET(request: Request) {
       return Response.json({ error: 'Provide time in HH:MM format.' }, { status: 400 });
     }
 
-    const bookedTableIds = await getBookedTablesForSlot(date, timeRaw || undefined);
+    const bookedSeatIds = await getBookedSeatsForSlot(date, timeRaw || undefined);
     return Response.json(
-      { date, time: timeRaw || null, bookedTableIds },
+      { date, time: timeRaw || null, bookedSeatIds },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch {
     return Response.json(
-      { error: 'Unable to check table availability right now.' },
+      { error: 'Unable to check seat availability right now.' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }

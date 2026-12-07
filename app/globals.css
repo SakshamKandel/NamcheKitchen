@@ -246,9 +246,8 @@ body{background-color:var(--cream);background-image:none}
 .live-review-subratings{font-size:12px;font-weight:600;color:#173b2e;background:#eef2e6;border:1px solid #d5dec8;border-radius:6px;padding:7px 10px;margin:0 0 12px}
 .live-review-card{height:auto;min-height:345px}
 .live-review-card p{-webkit-line-clamp:7}
-.hero-bar-pill{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;padding:8px 16px;border-radius:999px;background:rgba(16,42,35,.84);border:1px solid rgba(233,180,97,.62);color:#f9ecd2;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;box-shadow:0 0 22px rgba(233,180,97,.2);transition:transform .2s,border-color .2s,background .2s}
-.hero-bar-pill:hover{transform:translateY(-2px);border-color:#e9b461;background:rgba(21,56,46,.95)}
-.hero-bar-dot{width:8px;height:8px;border-radius:50%;background:#e9b461;box-shadow:0 0 10px #e9b461}
+.hero-bar-pill{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;padding:7px 14px;border-radius:3px;background:rgba(16,42,35,.55);border:1px solid rgba(233,180,97,.5);color:#f9ecd2;font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;transition:border-color .2s,background .2s}
+.hero-bar-pill:hover{border-color:#e9b461;background:rgba(21,56,46,.85)}
 .booking-layout{grid-template-columns:minmax(260px,.62fr) minmax(0,1.38fr);gap:5%;align-items:start}
 @media(max-width:1050px){.booking-layout{grid-template-columns:1fr;gap:36px}}
 

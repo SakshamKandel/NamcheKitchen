@@ -1,11 +1,11 @@
 .explorer {
-  padding: 0 7.5% 84px;
+  padding: 0 7.5% 80px;
   background: var(--cream);
 }
 
 .notice {
   margin: 0 -8.1% 34px;
-  padding: 16px 7.5%;
+  padding: 18px 7.5%;
   background: #e6e8dc;
   border-bottom: 1px solid var(--line);
   text-align: center;
@@ -19,25 +19,23 @@
   gap: 20px;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .categoryList {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
   flex: 1;
 }
 
 .categoryList button {
   border: 1px solid #c4ccbd;
-  background: #fffef9;
+  background: transparent;
   color: var(--green);
-  border-radius: 999px;
-  padding: 9px 15px;
+  border-radius: 3px;
+  padding: 9px 13px;
   font-size: 13px;
-  font-weight: 500;
-  transition: background 0.18s, color 0.18s, border-color 0.18s;
 }
 
 .categoryList button[aria-pressed='true'] {
@@ -51,11 +49,10 @@
   align-items: center;
   gap: 10px;
   border: 1px solid #c4ccbd;
-  background: #fffef9;
-  border-radius: 6px;
-  padding: 8px 14px;
-  min-width: 260px;
-  max-width: 320px;
+  background: transparent;
+  padding: 7px 14px;
+  min-width: 250px;
+  max-width: 300px;
   height: 44px;
 }
 
@@ -70,27 +67,12 @@
 
 .count {
   font-size: 12px;
-  color: #5e6f5b;
-  margin: 0 0 28px;
+  color: #657663;
+  margin: 0 0 32px;
 }
 
 .section {
-  border-radius: 14px;
-  padding: 36px 32px;
-  margin-bottom: 34px;
-}
-
-.loungeSection {
-  background: linear-gradient(155deg, #102a23 0%, #15382e 60%, #102821 100%);
-  color: #f5f2e9;
-  border: 1px solid rgba(233, 180, 97, 0.28);
-  box-shadow: 0 18px 44px rgba(10, 29, 23, 0.18);
-}
-
-.refreshSection {
-  background: #f0f2e7;
-  color: var(--ink);
-  border: 1px solid #d5dccb;
+  margin: 0 0 56px;
 }
 
 .sectionHeader {
@@ -98,122 +80,71 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: 20px;
-  padding-bottom: 20px;
+  padding-bottom: 18px;
   margin-bottom: 26px;
-  border-bottom: 1px solid rgba(233, 180, 97, 0.25);
-}
-
-.refreshSection .sectionHeader {
-  border-bottom-color: #c7d1bd;
+  border-bottom: 1px solid #b9c4b4;
 }
 
 .sectionTag {
   display: block;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.8px;
-  color: #e9b461;
-  margin-bottom: 8px;
-}
-
-.refreshSection .sectionTag {
-  color: #4f6b53;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  color: #5b6d58;
+  margin-bottom: 6px;
 }
 
 .sectionHeader h2 {
-  font-size: clamp(1.65rem, 2.5vw, 2.3rem);
+  font-size: 28px;
   margin: 0;
 }
 
 .sectionSubtitle {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   font-size: 14px;
-  color: #d2ddd0;
-}
-
-.refreshSection .sectionSubtitle {
-  color: #596c59;
+  color: var(--muted);
 }
 
 .sectionCount {
   font-family: var(--font-display), sans-serif;
-  font-size: 28px;
-  color: rgba(233, 180, 97, 0.72);
-  line-height: 1;
-}
-
-.refreshSection .sectionCount {
-  color: #7e8d74;
+  font-size: 22px;
+  color: #849178;
 }
 
 .cardGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 28px 24px;
 }
 
 .card {
-  border-radius: 10px;
+  border: 1px solid #d9ddcf;
+  background: #fcfaf4;
+  border-radius: 4px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
-}
-
-.card:hover {
-  transform: translateY(-3px);
-}
-
-.loungeCard {
-  background: rgba(11, 31, 25, 0.85);
-  border: 1px solid rgba(233, 180, 97, 0.24);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
-}
-
-.loungeCard:hover {
-  border-color: rgba(233, 180, 97, 0.58);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
-}
-
-.lightCard {
-  background: #fcfaf4;
-  border: 1px solid #d4dccb;
 }
 
 .cardPhoto {
-  position: relative;
-  height: 195px;
+  height: 210px;
   overflow: hidden;
-  background: #0d241d;
+  background: #eae8de;
 }
 
 .cardPhoto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.45s ease;
+  transition: transform 0.35s ease;
 }
 
 .card:hover .cardPhoto img {
-  transform: scale(1.045);
-}
-
-.photoPill {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(13, 34, 28, 0.86);
-  border: 1px solid rgba(233, 180, 97, 0.48);
-  color: #f9ebd0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
+  transform: scale(1.03);
 }
 
 .cardBody {
-  padding: 18px 20px 20px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -223,7 +154,7 @@
 .cardTop {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 12px;
 }
 
@@ -234,63 +165,41 @@
   margin: 0;
 }
 
-.loungeCard .cardTop h3 {
-  color: #faf6eb;
-}
-
-.barBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(233, 180, 97, 0.14);
-  border: 1px solid rgba(233, 180, 97, 0.42);
-  color: #e9b461;
-  font-size: 11px;
+.barTag {
+  font-size: 12px;
   font-weight: 600;
+  color: #49663a;
   white-space: nowrap;
 }
 
-.refreshSection .barBadge {
-  background: #e3eadb;
-  border-color: #c1ceb6;
-  color: #264839;
-}
-
 .priceBadge {
-  font-size: 15px;
-  font-weight: 700;
-  color: #2f583f;
+  font-size: 16px;
+  font-weight: 500;
+  color: #49663a;
   white-space: nowrap;
 }
 
 .cardDesc {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.62;
-  color: #cedad0;
-}
-
-.lightCard .cardDesc {
-  color: #546858;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #5a6d5c;
 }
 
 .cardNote {
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px solid rgba(210, 218, 200, 0.6);
-  font-size: 11.5px;
-  color: #5b6d59;
+  border-top: 1px solid #e2e4d9;
+  font-size: 12px;
+  color: #4e6143;
 }
 
 .ctaStrip {
   margin-top: 40px;
-  padding: 36px 34px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #13352b, #0e241e);
-  color: #f5f2e9;
-  border: 1px solid rgba(233, 180, 97, 0.35);
+  padding: 36px;
+  border-radius: 4px;
+  background: var(--green);
+  color: var(--cream);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -299,19 +208,19 @@
 }
 
 .ctaStrip :global(.eyebrow) {
-  color: #e9b461;
+  color: var(--gold);
   margin-bottom: 8px;
 }
 
 .ctaStrip h2 {
-  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
   margin: 0 0 8px;
 }
 
 .ctaStrip p {
   margin: 0;
   font-size: 14px;
-  color: #d2dcd0;
+  color: #d6dfd3;
 }
 
 .ctaButtons {
@@ -334,9 +243,6 @@
     margin: 0 -5.6% 24px;
     padding: 14px 5%;
     font-size: 13px;
-  }
-  .section {
-    padding: 24px 18px;
   }
   .cardGrid {
     grid-template-columns: 1fr;

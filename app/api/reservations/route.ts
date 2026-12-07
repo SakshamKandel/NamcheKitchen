@@ -30,15 +30,21 @@ export async function POST(request:Request) {
     if (tableTaken) {
       return Response.json(
         {
-          code: 'TABLE_ALREADY_BOOKED',
-          error: 'That table was just reserved for this time. Please choose another available table.',
+          code: 'SEATS_ALREADY_BOOKED',
+          error: 'One or more selected seats were just reserved for this time. Please pick other seats.',
         },
         { status: 409 },
       );
     }
     if (!id) return closedDateResponse(closedReason || '');
     try {
-      await sendReservationEmails({ ...data, id, status: 'pending', table_id: data.table_id ?? null });
+      await sendReservationEmails({
+        ...data,
+        id,
+        status: 'pending',
+        table_id: data.table_id ?? null,
+        seat_ids: data.seat_ids ?? [],
+      });
     } catch (error) {
       console.error('Reservation email delivery failed', error);
     }

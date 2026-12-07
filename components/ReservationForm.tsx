@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
-import { getTableLabel, TABLE_BY_ID } from '@/lib/floor-plan';
+import { formatSeatSelection } from '@/lib/floor-plan';
 import FloorPlan3D from './FloorPlan3D';
 import styles from './ReservationForm.module.css';
 
@@ -29,13 +29,13 @@ function formatDate(date: string) {
 export default function ReservationForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState<{ id: string; tableLabel: string | null } | null>(null);
+  const [success, setSuccess] = useState<{ id: string; seatLabel: string | null } | null>(null);
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [guests, setGuests] = useState(2);
-  const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
-  const [bookedTableIds, setBookedTableIds] = useState<string[]>([]);
-  const [tableNotice, setTableNotice] = useState('');
+  const [selectedSeatIds, setSelectedSeatIds] = useState<string[]>([]);
+  const [bookedSeatIds, setBookedSeatIds] = useState<string[]>([]);
+  const [seatNotice, setSeatNotice] = useState('');
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [availabilityStatus, setAvailabilityStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [rejectedDate, setRejectedDate] = useState('');
@@ -142,9 +142,9 @@ export default function ReservationForm() {
   const closedDates = availability?.closedDates ?? [];
   const hasAvailabilityNotice = availabilityStatus !== 'ready' || closedDates.length > 0;
 
-  const refreshBookedTables = useCallback(async (date: string, time: string) => {
+  const refreshBookedSeats = useCallback(async (date: string, time: string) => {
     if (!datePattern.test(date)) {
-      setBookedTableIds([]);
+      setBookedSeatIds([]);
       return;
     }
     try {
@@ -153,15 +153,16 @@ export default function ReservationForm() {
       const response = await fetch(`/api/reservations/tables?${qs.toString()}`, { cache: 'no-store' });
       if (!response.ok) return;
       const result = await response.json();
-      if (Array.isArray(result.bookedTableIds)) {
-        const nextBooked = result.bookedTableIds.filter((x: unknown): x is string => typeof x === 'string');
-        setBookedTableIds(nextBooked);
-        setSelectedTableId(current => {
-          if (current && nextBooked.includes(current)) {
-            setTableNotice(`${getTableLabel(current)} is already reserved at this time — please choose another table.`);
-            return null;
+      if (Array.isArray(result.bookedSeatIds)) {
+        const nextBooked = result.bookedSeatIds.filter((x: unknown): x is string => typeof x === 'string');
+        setBookedSeatIds(nextBooked);
+        const bookedSet = new Set(nextBooked);
+        setSelectedSeatIds(current => {
+          const filtered = current.filter(id => !bookedSet.has(id));
+          if (filtered.length !== current.length) {
+            setSeatNotice('Some selected seats are already booked for this time and were cleared.');
           }
-          return current;
+          return filtered;
         });
       }
     } catch {}
@@ -169,25 +170,22 @@ export default function ReservationForm() {
 
   useEffect(() => {
     if (!selectedDate || dateClosed || dateOutsideRange) {
-      setBookedTableIds([]);
+      setBookedSeatIds([]);
       return;
     }
-    void refreshBookedTables(selectedDate, selectedTime);
-  }, [selectedDate, selectedTime, dateClosed, dateOutsideRange, refreshBookedTables]);
+    void refreshBookedSeats(selectedDate, selectedTime);
+  }, [selectedDate, selectedTime, dateClosed, dateOutsideRange, refreshBookedSeats]);
 
   function handleGuestsChange(nextGuests: number) {
     setGuests(nextGuests);
-    if (selectedTableId) {
-      const chosen = TABLE_BY_ID.get(selectedTableId);
-      if (chosen && nextGuests > chosen.capacity) {
-        setSelectedTableId(null);
-        setTableNotice(
-          `${chosen.label} seats up to ${chosen.capacity} — choose a larger table or leave as best available.`,
-        );
-        return;
+    setSelectedSeatIds(current => {
+      if (current.length > nextGuests) {
+        setSeatNotice(`Adjusted seat selection to match ${nextGuests} ${nextGuests === 1 ? 'guest' : 'guests'}.`);
+        return current.slice(0, nextGuests);
       }
-    }
-    setTableNotice('');
+      setSeatNotice('');
+      return current;
+    });
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -203,7 +201,7 @@ export default function ReservationForm() {
         body: JSON.stringify({
           ...data,
           guests,
-          table_id: selectedTableId || null,
+          seat_ids: selectedSeatIds,
         }),
       });
       const result = await response.json();
@@ -213,17 +211,17 @@ export default function ReservationForm() {
         void refreshAvailability(true);
         return;
       }
-      if (response.status === 409 && result.code === 'TABLE_ALREADY_BOOKED') {
-        setSelectedTableId(null);
-        setError(result.error || 'That table was just booked. Please pick another table.');
-        void refreshBookedTables(selectedDate, selectedTime);
+      if (response.status === 409 && result.code === 'SEATS_ALREADY_BOOKED') {
+        setSelectedSeatIds([]);
+        setError(result.error || 'One or more seats were just reserved. Please pick other seats.');
+        void refreshBookedSeats(selectedDate, selectedTime);
         return;
       }
       if (!response.ok) throw new Error(result.error || 'Please try again.');
       if (typeof result.id !== 'string') throw new Error('Please try again.');
       setSuccess({
         id: result.id,
-        tableLabel: selectedTableId ? getTableLabel(selectedTableId) : null,
+        seatLabel: selectedSeatIds.length ? formatSeatSelection(selectedSeatIds) : null,
       });
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Please try again.');
@@ -244,9 +242,9 @@ export default function ReservationForm() {
           Our team will contact you by phone or email to confirm your table. Your reservation is pending until you hear
           from us.
         </p>
-        {success.tableLabel && (
+        {success.seatLabel && (
           <p className="reference">
-            Preferred seating: <strong>{success.tableLabel}</strong>
+            Preferred seating: <strong>{success.seatLabel}</strong>
           </p>
         )}
         <p className="reference">Reference: {success.id.slice(0, 8).toUpperCase()}</p>
@@ -321,7 +319,7 @@ export default function ReservationForm() {
             onChange={event => {
               setSelectedDate(event.target.value);
               setError('');
-              setTableNotice('');
+              setSeatNotice('');
             }}
             onFocus={() => void refreshAvailability()}
             aria-invalid={dateError ? true : undefined}
@@ -349,7 +347,7 @@ export default function ReservationForm() {
             onChange={event => {
               setSelectedTime(event.target.value);
               setError('');
-              setTableNotice('');
+              setSeatNotice('');
             }}
             required
           />
@@ -399,26 +397,26 @@ export default function ReservationForm() {
         <div className={`span-2 ${styles.floorSection}`}>
           <div className={styles.floorHeader}>
             <div>
-              <span className={styles.floorEyebrow}>INTERACTIVE 3D SEATING MAP · OPTIONAL</span>
-              <h3>Choose your table or Namche Bar seat</h3>
+              <span className={styles.floorEyebrow}>SEATING PREFERENCE · OPTIONAL</span>
+              <h3>Select your seats</h3>
             </div>
-            <span className={styles.selectedPill}>
-              {selectedTableId ? `Selected: ${getTableLabel(selectedTableId)}` : 'Any best available table'}
+            <span className={styles.selectedSummary}>
+              {selectedSeatIds.length ? formatSeatSelection(selectedSeatIds) : 'Best available'}
             </span>
           </div>
-          {tableNotice && (
+          {seatNotice && (
             <p className={styles.tableNotice} role="status">
-              {tableNotice}
+              {seatNotice}
             </p>
           )}
           <FloorPlan3D
             mode="client"
             guests={guests}
-            selectedTableId={selectedTableId}
-            bookedTableIds={bookedTableIds}
-            onSelectTable={tableId => {
-              setSelectedTableId(tableId);
-              setTableNotice('');
+            selectedSeatIds={selectedSeatIds}
+            bookedSeatIds={bookedSeatIds}
+            onChangeSeats={nextSeats => {
+              setSelectedSeatIds(nextSeats);
+              setSeatNotice('');
               setError('');
             }}
             disabled={busy}

@@ -56,14 +56,14 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .floorHeader {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: baseline;
   gap: 10px;
 }
 
@@ -83,21 +83,15 @@
   color: var(--green);
 }
 
-.selectedPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #15382e;
-  color: #f6e7c6;
-  font-size: 12px;
+.selectedSummary {
+  font-size: 13px;
   font-weight: 600;
+  color: #2f4b3c;
 }
 
 .tableNotice {
   margin: 0;
   padding: 9px 12px;
-  border-radius: 6px;
   background: #fff6e5;
   border: 1px solid #e0be7c;
   color: #6b4914;

@@ -1,9 +1,8 @@
 .hero {
-  background: radial-gradient(circle at 80% 20%, rgba(233, 180, 97, 0.16), transparent 52%),
-    linear-gradient(145deg, #0d241d 0%, #15382e 58%, #0e251e 100%);
-  color: #f5f2e9;
-  padding: 148px 7.5% 74px;
-  border-bottom: 1px solid rgba(233, 180, 97, 0.25);
+  background: var(--green);
+  color: var(--cream);
+  padding: 148px 7.5% 70px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .heroInner {
@@ -17,22 +16,21 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 18px;
+  gap: 16px;
 }
 
 .heroCopy h1 {
-  font-size: clamp(2.4rem, 4vw, 3.8rem);
-  line-height: 1.08;
+  font-size: clamp(2.4rem, 4vw, 3.6rem);
+  line-height: 1.1;
   margin: 4px 0 0;
-  color: #faf6ea;
+  color: var(--cream);
 }
 
 .tagline {
   margin: 0;
   font-size: 17px;
-  font-weight: 600;
-  color: #e9b461;
-  letter-spacing: 0.3px;
+  font-weight: 500;
+  color: var(--gold);
 }
 
 .lead {
@@ -51,15 +49,14 @@
 
 .photoCard {
   margin: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid rgba(233, 180, 97, 0.34);
-  background: #0d221c;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #102a23;
 }
 
 .photoCard img {
-  height: 250px;
+  height: 245px;
   width: 100%;
   object-fit: cover;
 }
@@ -67,8 +64,7 @@
 .photoCard figcaption {
   padding: 10px 12px;
   font-size: 12px;
-  color: #dce5d8;
-  border-top: 1px solid rgba(233, 180, 97, 0.2);
+  color: #d7e0d4;
 }
 
 @media (max-width: 960px) {

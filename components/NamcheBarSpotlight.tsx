@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, Beer, Award, Sparkles, GlassWater } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import NamcheBarSign from './NamcheBarSign';
 import styles from './NamcheBarSpotlight.module.css';
 
@@ -19,22 +19,10 @@ export default function NamcheBarSpotlight() {
           </p>
 
           <ul className={styles.pills} aria-label="Namche Bar offerings">
-            <li>
-              <Beer size={16} aria-hidden="true" />
-              <span>Tap Beer</span>
-            </li>
-            <li>
-              <Award size={16} aria-hidden="true" />
-              <span>Local Ottawa Breweries</span>
-            </li>
-            <li>
-              <Sparkles size={16} aria-hidden="true" />
-              <span>Top-Shelf Spirits</span>
-            </li>
-            <li>
-              <GlassWater size={16} aria-hidden="true" />
-              <span>Zero-Proof Mocktails</span>
-            </li>
+            <li>Tap Beer</li>
+            <li>Local Ottawa Breweries</li>
+            <li>Top-Shelf Spirits</li>
+            <li>Zero-Proof Mocktails</li>
           </ul>
 
           <div className={styles.actions}>
@@ -54,7 +42,6 @@ export default function NamcheBarSpotlight() {
               alt="Guests enjoying drinks and Nepali dishes at Namche Bar with our bartender"
               loading="lazy"
             />
-            <span className={styles.photoTag}>Full-Service Bartender · Dine-In</span>
           </div>
           <div className={styles.insetPhotoWrap}>
             <img

@@ -18,25 +18,25 @@ export async function PATCH(request: Request) {
     const parsed = reservationTableSchema.safeParse(body);
     if (!parsed.success) {
       return Response.json(
-        { error: parsed.error.issues[0]?.message || 'Invalid table assignment.' },
+        { error: parsed.error.issues[0]?.message || 'Invalid seat assignment.' },
         { status: 400 },
       );
     }
 
-    const result = await assignReservationTable(parsed.data.id, parsed.data.table_id);
+    const result = await assignReservationTable(parsed.data.id, parsed.data.seat_ids);
     if (result.status === 404) {
       return Response.json({ error: 'Reservation not found.' }, { status: 404 });
     }
     if (result.status === 409) {
       return Response.json(
         {
-          error: `That table is already assigned to ${result.conflictName} around this time.`,
+          error: `One or more selected seats are already assigned to ${result.conflictName} around this time.`,
         },
         { status: 409 },
       );
     }
     return Response.json({ ok: true, reservation: result.reservation });
   } catch {
-    return Response.json({ error: 'Unable to assign table.' }, { status: 500 });
+    return Response.json({ error: 'Unable to assign seats.' }, { status: 500 });
   }
 }

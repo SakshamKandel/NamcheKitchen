@@ -10,54 +10,32 @@ export default function NamcheBarSign({
       className={`${styles.sign} ${variant === 'hero' ? styles.hero : styles.compact}`}
       aria-label="Namche Bar — Fully Licensed, Running at Full Capacity"
     >
-      <div className={styles.rivetTl} aria-hidden="true" />
-      <div className={styles.rivetTr} aria-hidden="true" />
-      <div className={styles.rivetBl} aria-hidden="true" />
-      <div className={styles.rivetBr} aria-hidden="true" />
-
-      <div className={styles.inner}>
-        <div className={styles.topRow}>
-          <span className={styles.licensedSeal}>FULLY LICENSED</span>
-          <span className={styles.capacityTag}>
-            <span className={styles.liveDot} aria-hidden="true" />
-            RUNNING AT FULL CAPACITY
-          </span>
-        </div>
-
-        <div className={styles.titleRow}>
-          <svg
-            className={styles.peakIcon}
-            viewBox="0 0 48 22"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M2 20L15 5L23 14L31 3L46 20"
-              stroke="currentColor"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M11 10.5L15 8.5L18.5 11.5M27.5 7.5L31 6L35 9.5"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              opacity="0.7"
-            />
-          </svg>
-          <span className={styles.brandWord}>NAMCHE BAR</span>
-        </div>
-
-        <div className={styles.bottomRow}>
-          <span>TAP BEER</span>
-          <span aria-hidden="true">·</span>
-          <span>LOCAL BREWERIES</span>
-          <span aria-hidden="true">·</span>
-          <span>SPIRITS</span>
-          <span aria-hidden="true">·</span>
-          <span>MOCKTAILS</span>
-        </div>
+      <span className={styles.eyebrow}>FULLY LICENSED · RUNNING AT FULL CAPACITY</span>
+      <div className={styles.titleRow}>
+        <svg
+          className={styles.peakIcon}
+          viewBox="0 0 44 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M2 18L14 4L22 13L30 2L42 18"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className={styles.brandWord}>NAMCHE BAR</span>
+      </div>
+      <div className={styles.meta}>
+        <span>Tap Beer</span>
+        <span aria-hidden="true">·</span>
+        <span>Local Breweries</span>
+        <span aria-hidden="true">·</span>
+        <span>Spirits</span>
+        <span aria-hidden="true">·</span>
+        <span>Mocktails</span>
       </div>
     </div>
   );

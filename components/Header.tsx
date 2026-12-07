@@ -47,11 +47,9 @@ export default function Header() {
                 <Link
                   key={href}
                   href={href}
-                  className={href === '/namche-bar' ? styles.barLink : undefined}
                   aria-current={isCurrent ? 'page' : undefined}
                 >
                   {label}
-                  {href === '/namche-bar' && <span className={styles.barDot} aria-hidden="true" />}
                 </Link>
               );
             })}

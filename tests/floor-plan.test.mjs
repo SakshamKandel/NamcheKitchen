@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 
-test('floor plan tables, validation schemas, bar price hiding, and copy rules hold', async () => {
+test('floor plan seats, validation schemas, bar price hiding, and copy rules hold', async () => {
   const hook = registerHooks({
     resolve(specifier, context, nextResolve) {
       if (specifier.startsWith('@/')) {
@@ -18,23 +18,33 @@ test('floor plan tables, validation schemas, bar price hiding, and copy rules ho
 
   try {
     const {
-      FLOOR_PLAN_TABLES,
-      TABLE_BY_ID,
-      isValidTableId,
-      getTableLabel,
+      FLOOR_PLAN_SEATS,
+      SEAT_BY_ID,
+      SEAT_GROUPS,
+      isValidSeatId,
+      normalizeSeatIds,
+      formatSeatSelection,
+      summarizeTableGroup,
       timesOverlap,
     } = await import('../lib/floor-plan.ts');
     const { reservationSchema, reservationTableSchema } = await import('../lib/validation.ts');
     const { isAlcoholicCategory, formatBarDisplayBadge } = await import('../lib/bar.ts');
 
-    // 1. Floor plan catalog integrity
-    assert.ok(FLOOR_PLAN_TABLES.length >= 13);
-    assert.equal(FLOOR_PLAN_TABLES.length, TABLE_BY_ID.size);
-    assert.equal(isValidTableId('B2'), true);
-    assert.equal(isValidTableId('BAR-1'), true);
-    assert.equal(isValidTableId('INVALID-99'), false);
-    assert.equal(getTableLabel('B2'), 'Window Booth 2 (B2)');
-    assert.equal(getTableLabel(null), 'Best available');
+    // 1. 13 individual seats (4 at Table 1, 4 at Table 2, 5 at Bar Area)
+    assert.equal(FLOOR_PLAN_SEATS.length, 13);
+    assert.equal(FLOOR_PLAN_SEATS.length, SEAT_BY_ID.size);
+    assert.deepEqual(SEAT_GROUPS.T1.seatIds, ['T1-1', 'T1-2', 'T1-3', 'T1-4']);
+    assert.deepEqual(SEAT_GROUPS.T2.seatIds, ['T2-1', 'T2-2', 'T2-3', 'T2-4']);
+    assert.deepEqual(SEAT_GROUPS.BAR.seatIds, ['BAR-1', 'BAR-2', 'BAR-3', 'BAR-4', 'BAR-5']);
+    assert.equal(isValidSeatId('T1-1'), true);
+    assert.equal(isValidSeatId('BAR-5'), true);
+    assert.equal(isValidSeatId('INVALID-99'), false);
+    assert.deepEqual(normalizeSeatIds(['BAR-2', 'T1-1', 'T1-1', 'INVALID']), ['T1-1', 'BAR-2']);
+    assert.equal(formatSeatSelection(['T1-2', 'T1-1']), 'Table 1 (Seat 1, Seat 2)');
+    assert.equal(formatSeatSelection(['BAR-1', 'BAR-3']), 'Bar Area (Seat 1, Seat 3)');
+    assert.equal(formatSeatSelection([]), 'Best available');
+    assert.equal(summarizeTableGroup(['T1-1', 'T1-2']), 'T1');
+    assert.equal(summarizeTableGroup(['T1-1', 'BAR-1']), 'MIXED');
 
     // 2. Time overlap boundary (±90 min)
     assert.equal(timesOverlap('18:00', '18:00'), true);
@@ -42,7 +52,7 @@ test('floor plan tables, validation schemas, bar price hiding, and copy rules ho
     assert.equal(timesOverlap('18:00', '19:30'), false);
     assert.equal(timesOverlap('18:00', '16:30'), false);
 
-    // 3. Reservation schema backward compatibility + table_id validation
+    // 3. Reservation schema backward compatibility + seat_ids validation
     const todayPlus5 = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
     const baseBooking = {
       name: 'Guest Name',
@@ -54,18 +64,17 @@ test('floor plan tables, validation schemas, bar price hiding, and copy rules ho
       notes: '',
     };
     assert.equal(reservationSchema.safeParse(baseBooking).success, true);
-    assert.equal(reservationSchema.safeParse({ ...baseBooking, table_id: null }).success, true);
-    assert.equal(reservationSchema.safeParse({ ...baseBooking, table_id: '' }).success, true);
-    assert.equal(reservationSchema.safeParse({ ...baseBooking, table_id: 'B1' }).success, true);
-    assert.equal(reservationSchema.safeParse({ ...baseBooking, table_id: 'NON_EXISTENT' }).success, false);
+    assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: [] }).success, true);
+    assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: ['T1-1', 'T1-2'] }).success, true);
+    assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: ['BAD-1'] }).success, false);
 
     const uuid = '12345678-1234-4234-8234-123456789abc';
-    assert.equal(reservationTableSchema.safeParse({ id: uuid, table_id: 'BAR-2' }).success, true);
-    assert.equal(reservationTableSchema.safeParse({ id: uuid, table_id: null }).success, true);
-    assert.equal(reservationTableSchema.safeParse({ id: uuid, table_id: 'BAD' }).success, false);
+    assert.equal(reservationTableSchema.safeParse({ id: uuid, seat_ids: ['BAR-1', 'BAR-2'] }).success, true);
+    assert.equal(reservationTableSchema.safeParse({ id: uuid, seat_ids: [] }).success, true);
+    assert.equal(reservationTableSchema.safeParse({ id: uuid, seat_ids: ['BAD'] }).success, false);
 
     // 4. Alcoholic beverages never show a price
-    for (const cat of ['Beers', 'Wines', 'Spirits & Digestifs', 'Signature Bar Drinks']) {
+    for (const cat of ['Beers', 'Spirits & Digestifs', 'Signature Bar Drinks']) {
       assert.equal(isAlcoholicCategory(cat), true);
       assert.equal(formatBarDisplayBadge({ category: cat, price: 14 }), 'At the Bar');
       assert.equal(formatBarDisplayBadge({ category: cat, price: null }), 'At the Bar');

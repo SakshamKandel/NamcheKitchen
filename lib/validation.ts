@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isReservationDate } from './reservation-dates';
-import { isValidTableId } from './floor-plan';
+import { isValidSeatId, isValidTableId, normalizeSeatIds } from './floor-plan';
 
 export const menuSchema = z.object({
   name: z.string().trim().min(2).max(160),
@@ -34,6 +34,15 @@ export const reservationSchema = z
       .refine(value => value === null || isValidTableId(value), {
         message: 'Choose a valid dining room table.',
       }),
+    seat_ids: z
+      .array(z.string().trim().min(2).max(16))
+      .max(13, 'Select up to 13 seats.')
+      .optional()
+      .default([])
+      .refine(ids => ids.every(id => isValidSeatId(id)), {
+        message: 'Choose valid seats from the floor plan.',
+      })
+      .transform(ids => normalizeSeatIds(ids)),
     website: z.string().max(0).optional(),
   })
   .refine(value => isReservationDate(value.date), {
@@ -57,13 +66,11 @@ export const reservationStatusSchema = z
 
 export const reservationTableSchema = z.object({
   id: z.uuid(),
-  table_id: z
-    .string()
-    .trim()
-    .max(32)
-    .nullable()
-    .transform(value => (value && value.length > 0 ? value : null))
-    .refine(value => value === null || isValidTableId(value), {
-      message: 'Choose a valid dining room table.',
-    }),
+  seat_ids: z
+    .array(z.string().trim().min(2).max(16))
+    .max(13, 'Select up to 13 seats.')
+    .refine(ids => ids.every(id => isValidSeatId(id)), {
+      message: 'Choose valid seats from the floor plan.',
+    })
+    .transform(ids => normalizeSeatIds(ids)),
 });

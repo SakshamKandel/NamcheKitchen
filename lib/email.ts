@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { getTableLabel, isValidTableId } from './floor-plan';
+import { formatSeatSelection, getTableLabel, isValidTableId } from './floor-plan';
 
 export type ReservationEmail = {
   id: string;
@@ -13,6 +13,7 @@ export type ReservationEmail = {
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
   cancellation_note?: string;
   table_id?: string | null;
+  seat_ids?: string[];
 };
 
 const sender = process.env.RESERVATION_EMAIL_FROM || process.env.SMTP_USER || 'connect@namchekitchen.ca';
@@ -23,12 +24,17 @@ function escapeHtml(value: string) {
 }
 
 function reservationRows(reservation: ReservationEmail) {
+  const seatSummary = reservation.seat_ids?.length
+    ? formatSeatSelection(reservation.seat_ids)
+    : reservation.table_id && isValidTableId(reservation.table_id)
+      ? getTableLabel(reservation.table_id)
+      : null;
   const rows = [
     ['Guest', reservation.name],
     ['Date', reservation.date],
     ['Time', `${reservation.time} (Ottawa)`],
     ['Guests', String(reservation.guests)],
-    ...(reservation.table_id && isValidTableId(reservation.table_id) ? [['Table', getTableLabel(reservation.table_id)]] : []),
+    ...(seatSummary ? [['Seats', seatSummary]] : []),
     ['Phone', reservation.phone],
     ['Reference', reservation.id.slice(0, 8).toUpperCase()],
     ['Status', reservation.status],
