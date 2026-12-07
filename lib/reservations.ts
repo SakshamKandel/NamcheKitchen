@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { sql } from './db';
 import type { reservationSchema } from './validation';
 import { reservationDateRange } from './reservation-dates';
+import { TABLE_BY_ID, TABLE_OVERLAP_MINUTES, timesOverlap } from './floor-plan';
 
 type ReservationInput = z.infer<typeof reservationSchema>;
 
@@ -30,21 +31,114 @@ export async function reservationClosures() {
   return { closures, today, maxDate };
 }
 
+export async function getBookedTablesForSlot(date: string, time?: string): Promise<string[]> {
+  const rows = await sql<{ table_id: string; time: string }[]>`
+    select table_id, to_char(time, 'HH24:MI') as time
+    from namche.reservations
+    where date = ${date}::date
+      and status in ('pending', 'confirmed')
+      and table_id is not null
+  `;
+  const booked = new Set<string>();
+  for (const row of rows) {
+    if (!time || timesOverlap(row.time, time, TABLE_OVERLAP_MINUTES)) {
+      booked.add(row.table_id);
+    }
+  }
+  return [...booked];
+}
+
 /** All booking and availability mutations take the same per-date transaction lock. */
 export async function createReservation(data: ReservationInput): Promise<string | null> {
   return (await createReservationResult(data)).id;
 }
 
-/** Capture the public explanation under the same date lock as the booking. */
-export async function createReservationResult(data: ReservationInput): Promise<{ id: string | null; closedReason: string | null }> {
+/** Capture the public explanation and table lock under the same date lock as the booking. */
+export async function createReservationResult(
+  data: ReservationInput,
+): Promise<{ id: string | null; closedReason: string | null; tableTaken?: boolean; tableError?: string }> {
+  const tableId = data.table_id && data.table_id.trim() ? data.table_id.trim() : null;
+  if (tableId) {
+    const table = TABLE_BY_ID.get(tableId);
+    if (!table) {
+      return { id: null, closedReason: null, tableError: 'Choose a valid dining room table.' };
+    }
+    if (data.guests > table.capacity) {
+      return {
+        id: null,
+        closedReason: null,
+        tableError: `${table.label} seats up to ${table.capacity} guests. Please select a larger table or leave seating unassigned.`,
+      };
+    }
+  }
+
   return sql.begin(async tx => {
     await tx`select pg_advisory_xact_lock(748230, ${data.date}::date - date '2000-01-01')`;
     const closed = await tx`select public_reason from namche.reservation_closures where date=${data.date}::date`;
     if (closed.length) return { id: null, closedReason: closed[0].public_reason as string };
+
+    if (tableId) {
+      const existing = await tx<{ id: string }[]>`
+        select id from namche.reservations
+        where date = ${data.date}::date
+          and table_id = ${tableId}
+          and status in ('pending', 'confirmed')
+          and abs(extract(epoch from (time - ${data.time}::time))) < ${TABLE_OVERLAP_MINUTES * 60}
+        limit 1
+      `;
+      if (existing.length) {
+        return { id: null, closedReason: null, tableTaken: true };
+      }
+    }
+
     const id = randomUUID();
-    await tx`insert into namche.reservations(id,name,email,phone,date,time,guests,notes)
-      values(${id},${data.name},${data.email.toLowerCase()},${data.phone},${data.date},${data.time},${data.guests},${data.notes})`;
+    await tx`insert into namche.reservations(id,name,email,phone,date,time,guests,notes,table_id)
+      values(${id},${data.name},${data.email.toLowerCase()},${data.phone},${data.date},${data.time},${data.guests},${data.notes},${tableId})`;
     return { id, closedReason: null };
+  });
+}
+
+export async function assignReservationTable(
+  id: string,
+  tableId: string | null,
+): Promise<
+  | { status: 404 }
+  | { status: 409; conflictName: string }
+  | { status: 200; reservation: { id: string; table_id: string | null; date: string; time: string } }
+> {
+  return sql.begin(async tx => {
+    const existingRows = await tx<{ id: string; date: string; time: string; status: string }[]>`
+      select id, to_char(date, 'YYYY-MM-DD') as date, to_char(time, 'HH24:MI') as time, status
+      from namche.reservations
+      where id = ${id}
+    `;
+    if (!existingRows.length) return { status: 404 as const };
+    const target = existingRows[0];
+
+    await tx`select pg_advisory_xact_lock(748230, ${target.date}::date - date '2000-01-01')`;
+
+    if (tableId !== null && (target.status === 'pending' || target.status === 'confirmed')) {
+      const conflicts = await tx<{ name: string }[]>`
+        select name from namche.reservations
+        where id <> ${id}
+          and date = ${target.date}::date
+          and table_id = ${tableId}
+          and status in ('pending', 'confirmed')
+          and abs(extract(epoch from (time - ${target.time}::time))) < ${TABLE_OVERLAP_MINUTES * 60}
+        limit 1
+      `;
+      if (conflicts.length) {
+        return { status: 409 as const, conflictName: conflicts[0].name };
+      }
+    }
+
+    const [updated] = await tx<{ id: string; table_id: string | null; date: string; time: string }[]>`
+      update namche.reservations
+      set table_id = ${tableId}
+      where id = ${id}
+      returning id, table_id, to_char(date, 'YYYY-MM-DD') as date, to_char(time, 'HH24:MI') as time
+    `;
+    return { status: 200 as const, reservation: updated };
   });
 }
 

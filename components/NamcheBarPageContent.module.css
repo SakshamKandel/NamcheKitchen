@@ -1,0 +1,91 @@
+.hero {
+  background: radial-gradient(circle at 80% 20%, rgba(233, 180, 97, 0.16), transparent 52%),
+    linear-gradient(145deg, #0d241d 0%, #15382e 58%, #0e251e 100%);
+  color: #f5f2e9;
+  padding: 148px 7.5% 74px;
+  border-bottom: 1px solid rgba(233, 180, 97, 0.25);
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 5%;
+  align-items: center;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.heroCopy h1 {
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
+  line-height: 1.08;
+  margin: 4px 0 0;
+  color: #faf6ea;
+}
+
+.tagline {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #e9b461;
+  letter-spacing: 0.3px;
+}
+
+.lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #d6dfd3;
+  max-width: 52ch;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.photoCard {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(233, 180, 97, 0.34);
+  background: #0d221c;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.photoCard img {
+  height: 250px;
+  width: 100%;
+  object-fit: cover;
+}
+
+.photoCard figcaption {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #dce5d8;
+  border-top: 1px solid rgba(233, 180, 97, 0.2);
+}
+
+@media (max-width: 960px) {
+  .hero {
+    padding: 126px 5% 54px;
+  }
+  .heroInner {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 560px) {
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  .photoCard img {
+    height: 220px;
+  }
+}

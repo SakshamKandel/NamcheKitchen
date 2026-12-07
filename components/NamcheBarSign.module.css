@@ -1,0 +1,145 @@
+.sign {
+  position: relative;
+  display: inline-block;
+  padding: 5px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #214a3b, #0c221b 60%, #183a2e);
+  border: 1.5px solid rgba(233, 180, 97, 0.72);
+  box-shadow:
+    0 18px 42px rgba(7, 22, 17, 0.32),
+    0 0 28px rgba(233, 180, 97, 0.22),
+    inset 0 0 18px rgba(233, 180, 97, 0.14);
+  color: #fdf6e6;
+}
+
+.inner {
+  border: 1px solid rgba(233, 180, 97, 0.36);
+  border-radius: 8px;
+  padding: 16px 22px 14px;
+  background: radial-gradient(circle at 50% 15%, rgba(233, 180, 97, 0.14), rgba(10, 30, 24, 0.94) 72%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero .inner {
+  padding: 20px 30px 18px;
+  gap: 12px;
+}
+
+.rivetTl,
+.rivetTr,
+.rivetBl,
+.rivetBr {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f7d794, #9f6f26);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+}
+
+.rivetTl { top: 9px; left: 9px; }
+.rivetTr { top: 9px; right: 9px; }
+.rivetBl { bottom: 9px; left: 9px; }
+.rivetBr { bottom: 9px; right: 9px; }
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.licensedSeal {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 3px;
+  background: #e9b461;
+  color: #102a23;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.capacityTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  color: #d6e4d5;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5de29a;
+  box-shadow: 0 0 8px #5de29a;
+  flex-shrink: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.peakIcon {
+  width: 44px;
+  height: 22px;
+  color: #e9b461;
+  filter: drop-shadow(0 0 8px rgba(233, 180, 97, 0.45));
+  flex-shrink: 0;
+}
+
+.brandWord {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: #fff6df;
+  text-shadow:
+    0 0 18px rgba(233, 180, 97, 0.45),
+    0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.hero .brandWord {
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+}
+
+.bottomRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(233, 180, 97, 0.22);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: #e9b461;
+}
+
+@media (max-width: 560px) {
+  .inner {
+    padding: 14px 16px 12px;
+  }
+  .hero .inner {
+    padding: 16px 18px 14px;
+  }
+  .peakIcon {
+    width: 34px;
+    height: 18px;
+  }
+  .bottomRow {
+    font-size: 9px;
+    gap: 6px;
+  }
+}

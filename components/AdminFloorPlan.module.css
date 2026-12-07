@@ -1,0 +1,171 @@
+.panel {
+  border: 1px solid var(--line);
+  background: #fffdf5;
+  padding: 24px;
+  margin-bottom: 26px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #5b6d58;
+  margin-bottom: 4px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.datePicker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.datePicker input {
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--green);
+}
+
+.cancelAssign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid #b44a3a;
+  background: #fff3f0;
+  color: #8f2d1e;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.quickDates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.quickDates button {
+  border: 1px solid #c5cebe;
+  background: var(--cream);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--green);
+}
+
+.quickDates button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--cream);
+  border-color: var(--green);
+}
+
+.detailCard {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+}
+
+.detailTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.detailTop strong {
+  display: block;
+  font-size: 16px;
+}
+
+.detailTop span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.closeDetail {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.emptyDetail {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.bookingList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.bookingList li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #dce2d5;
+}
+
+.bookingList li strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.bookingList li span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.unassignBtn {
+  border: 1px solid #c8897d;
+  background: transparent;
+  color: #9b3d32;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    padding: 16px;
+  }
+}

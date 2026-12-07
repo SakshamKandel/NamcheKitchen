@@ -25,10 +25,24 @@ export async function POST(request:Request) {
       return Response.json({error:'Too many requests. Please call us to arrange your table.'},{status:429});
     }
     // Recheck under the date lock in case staff closed it after the early check.
-    const {id,closedReason}=await createReservationResult(data);
-    if(!id) return closedDateResponse(closedReason || '');
-    try { await sendReservationEmails({...data,id,status:'pending'}); } catch(error) { console.error('Reservation email delivery failed',error); }
-    return Response.json({id,message:'Your request is saved. Our team will contact you to confirm your table.'},{status:201});
+    const { id, closedReason, tableTaken, tableError } = await createReservationResult(data);
+    if (tableError) return Response.json({ error: tableError }, { status: 400 });
+    if (tableTaken) {
+      return Response.json(
+        {
+          code: 'TABLE_ALREADY_BOOKED',
+          error: 'That table was just reserved for this time. Please choose another available table.',
+        },
+        { status: 409 },
+      );
+    }
+    if (!id) return closedDateResponse(closedReason || '');
+    try {
+      await sendReservationEmails({ ...data, id, status: 'pending', table_id: data.table_id ?? null });
+    } catch (error) {
+      console.error('Reservation email delivery failed', error);
+    }
+    return Response.json({ id, message: 'Your request is saved. Our team will contact you to confirm your table.' }, { status: 201 });
   } catch {
     return Response.json({error:'We could not save your request. Please try again or call (613) 761-1616.'},{status:503});
   }
