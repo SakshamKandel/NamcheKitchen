@@ -18,6 +18,25 @@ const CATEGORY_ORDER = [
   'Cold Drinks & Juice',
 ];
 
+const TAP_BEER_COLLAGE = [
+  {
+    id: 'bar-craft-tap-beer',
+    alt: 'Chilled craft IPA and amber ale poured fresh at the Namche Bar draft taps',
+  },
+  {
+    id: 'bar-lug-tread-ale',
+    alt: 'Cold golden local brewery ale with condensation on the Namche Bar counter',
+  },
+  {
+    id: 'bar-budweiser-lager',
+    alt: 'Crisp golden draft lager served chilled at Namche Bar',
+  },
+  {
+    id: 'bar-corona-lime',
+    alt: 'Chilled golden lager with fresh lime at Namche Bar',
+  },
+] as const;
+
 const CATEGORY_LABELS: Record<string, { title: string; subtitle: string }> = {
   Beers: {
     title: 'Tap Beer & Local Breweries',
@@ -130,14 +149,45 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
             const groupItems = visible.filter(item => item.category === cat);
             const alcoholic = isAlcoholicCategory(cat);
             const meta = CATEGORY_LABELS[cat];
+            const isBeers = cat === 'Beers';
 
             return (
               <section key={cat} className={styles.section}>
+                {isBeers && (
+                  <>
+                    <div className={styles.dineInBanner}>
+                      <span className={styles.dineInBadge}>
+                        <span className={styles.dineInDot} aria-hidden="true" />
+                        NAMCHE BAR · DINE-IN ONLY
+                      </span>
+                    </div>
+
+                    <div className={styles.collage} aria-label="Tap Beer and Local Breweries gallery">
+                      {TAP_BEER_COLLAGE.map((photo, index) => (
+                        <figure
+                          key={photo.id}
+                          className={`${styles.collageTile} ${
+                            index === 0 || index === 3 ? styles.collageWide : styles.collageCompact
+                          }`}
+                        >
+                          <img src={`/api/images/${photo.id}`} alt={photo.alt} loading="lazy" />
+                        </figure>
+                      ))}
+                    </div>
+                  </>
+                )}
+
                 <div className={styles.sectionHeader}>
                   <div>
-                    <span className={styles.sectionTag}>
-                      {alcoholic ? 'NAMCHE BAR · DINE-IN ONLY' : 'REFRESHMENTS & TEAS'}
-                    </span>
+                    {!isBeers &&
+                      (alcoholic ? (
+                        <span className={`${styles.dineInBadge} ${styles.sectionBadge}`}>
+                          <span className={styles.dineInDot} aria-hidden="true" />
+                          NAMCHE BAR · DINE-IN ONLY
+                        </span>
+                      ) : (
+                        <span className={styles.sectionTag}>REFRESHMENTS &amp; TEAS</span>
+                      ))}
                     <h2>{meta?.title || cat}</h2>
                     {meta?.subtitle && <p className={styles.sectionSubtitle}>{meta.subtitle}</p>}
                   </div>
@@ -146,35 +196,49 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
                   </span>
                 </div>
 
-                <div className={styles.cardGrid}>
-                  {groupItems.map(item => (
-                    <article key={item.id} id={item.id} className={styles.card}>
-                      {item.image_id && (
-                        <div className={styles.cardPhoto}>
-                          <img
-                            src={`/api/images/${item.image_id}`}
-                            alt={item.name}
-                            loading="lazy"
-                          />
-                        </div>
-                      )}
-                      <div className={styles.cardBody}>
+                {isBeers ? (
+                  <ul className={styles.beerList}>
+                    {groupItems.map(item => (
+                      <li key={item.id} id={item.id} className={styles.beerListItem}>
                         <div className={styles.cardTop}>
                           <h3>{item.name}</h3>
-                          {!alcoholic && item.price !== null ? (
-                            <span className={styles.priceBadge}>{money(item.price)}</span>
-                          ) : (
-                            <span className={styles.barTag}>{alcoholic ? 'At the Bar' : 'Dine-In'}</span>
-                          )}
+                          <span className={styles.barTag}>At the Bar</span>
                         </div>
                         {item.description && <p className={styles.cardDesc}>{item.description}</p>}
-                        {item.price_note && !alcoholic && (
-                          <span className={styles.cardNote}>{item.price_note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className={styles.cardGrid}>
+                    {groupItems.map(item => (
+                      <article key={item.id} id={item.id} className={styles.card}>
+                        {item.image_id && (
+                          <div className={styles.cardPhoto}>
+                            <img
+                              src={`/api/images/${item.image_id}`}
+                              alt={item.name}
+                              loading="lazy"
+                            />
+                          </div>
                         )}
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                        <div className={styles.cardBody}>
+                          <div className={styles.cardTop}>
+                            <h3>{item.name}</h3>
+                            {!alcoholic && item.price !== null ? (
+                              <span className={styles.priceBadge}>{money(item.price)}</span>
+                            ) : (
+                              <span className={styles.barTag}>{alcoholic ? 'At the Bar' : 'Dine-In'}</span>
+                            )}
+                          </div>
+                          {item.description && <p className={styles.cardDesc}>{item.description}</p>}
+                          {item.price_note && !alcoholic && (
+                            <span className={styles.cardNote}>{item.price_note}</span>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
               </section>
             );
           })

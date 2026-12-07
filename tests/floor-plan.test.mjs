@@ -136,6 +136,11 @@ test('floor plan seats, validation schemas, bar price hiding, and copy rules hol
       const content = await fs.readFile(new URL('../' + file, import.meta.url), 'utf8');
       assert.match(content, /FLOOR_PLAN_ENABLED/, `Expected ${file} to gate on FLOOR_PLAN_ENABLED`);
     }
+
+    // 9. Tap Beer & Local Breweries renders the 4-photo collage and photo-free list
+    const barExplorer = await fs.readFile(new URL('../components/NamcheBarExplorer.tsx', import.meta.url), 'utf8');
+    assert.match(barExplorer, /TAP_BEER_COLLAGE/);
+    assert.match(barExplorer, /beerList/);
   } finally {
     hook.deregister();
   }
