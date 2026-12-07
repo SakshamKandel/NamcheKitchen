@@ -359,7 +359,7 @@ export default function ReservationForm() {
             value={guests}
             onChange={event => handleGuestsChange(Number(event.target.value))}
           >
-            {Array.from({ length: 20 }, (_, index) => (
+            {Array.from({ length: 13 }, (_, index) => (
               <option value={index + 1} key={index}>
                 {index + 1} {index ? 'guests' : 'guest'}
               </option>

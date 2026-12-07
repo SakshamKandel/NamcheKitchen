@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Check } from 'lucide-react';
 import {
   formatSeatSelection,
@@ -42,8 +41,6 @@ export default function FloorPlan3D({
   onInspectSeat,
   disabled = false,
 }: FloorPlan3DProps) {
-  const [tilt3d, setTilt3d] = useState(false);
-
   const selectedSet = new Set(selectedSeatIds);
   const bookedSet = new Set(bookedSeatIds);
   const maxSelectable = mode === 'client' ? Math.min(Math.max(guests, 1), 13) : 13;
@@ -153,15 +150,6 @@ export default function FloorPlan3D({
             </>
           )}
         </div>
-
-        <div className={styles.viewToggle} role="group" aria-label="Floor plan view">
-          <button type="button" aria-pressed={!tilt3d} onClick={() => setTilt3d(false)}>
-            2D
-          </button>
-          <button type="button" aria-pressed={tilt3d} onClick={() => setTilt3d(true)}>
-            3D
-          </button>
-        </div>
       </div>
 
       {assigningGuest && (
@@ -172,7 +160,7 @@ export default function FloorPlan3D({
       )}
 
       <div className={styles.stage}>
-        <div className={`${styles.floor} ${tilt3d ? styles.floor3d : ''}`}>
+        <div className={styles.floor}>
           {/* Top Kitchen Block */}
           <div className={styles.kitchen} aria-hidden="true">
             <span>Kitchen</span>

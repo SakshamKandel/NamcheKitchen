@@ -63,7 +63,8 @@ test('floor plan seats, validation schemas, bar price hiding, and copy rules hol
       guests: 2,
       notes: '',
     };
-    assert.equal(reservationSchema.safeParse(baseBooking).success, true);
+    assert.equal(reservationSchema.safeParse({ ...baseBooking, guests: 13 }).success, true);
+    assert.equal(reservationSchema.safeParse({ ...baseBooking, guests: 14 }).success, false);
     assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: [] }).success, true);
     assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: ['T1-1', 'T1-2'] }).success, true);
     assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: ['BAD-1'] }).success, false);
@@ -114,6 +115,12 @@ test('floor plan seats, validation schemas, bar price hiding, and copy rules hol
       const content = raw.replace('/^wines?$/i', '');
       assert.equal(/\bwines?\b/i.test(content), false, `Unexpected "wine" mention in ${file}`);
     }
+
+    // 7. Namche Bar sign has no icon SVG and FloorPlan has no 3D toggle
+    const barSign = await fs.readFile(new URL('../components/NamcheBarSign.tsx', import.meta.url), 'utf8');
+    assert.equal(/<svg/i.test(barSign), false, 'NamcheBarSign should not render an SVG icon');
+    const floorPlan = await fs.readFile(new URL('../components/FloorPlan3D.tsx', import.meta.url), 'utf8');
+    assert.equal(/\b3D\b|tilt3d/i.test(floorPlan), false, 'FloorPlan3D should not have 3D mode');
   } finally {
     hook.deregister();
   }

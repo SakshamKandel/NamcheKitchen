@@ -14,19 +14,6 @@
   text-transform: uppercase;
 }
 
-.titleRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.peakIcon {
-  width: 38px;
-  height: 18px;
-  color: #e9b461;
-  flex-shrink: 0;
-}
-
 .brandWord {
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.85rem, 3vw, 2.5rem);

@@ -40,27 +40,6 @@
 .swatchPending { background: #dfa041; }
 .swatchConfirmed { background: #236b50; }
 
-.viewToggle {
-  display: inline-flex;
-  border: 1px solid #c4cdbb;
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.viewToggle button {
-  border: 0;
-  background: transparent;
-  padding: 5px 11px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #2c4639;
-}
-
-.viewToggle button[aria-pressed='true'] {
-  background: #15382e;
-  color: #f5f2e9;
-}
-
 .assignNote {
   margin-bottom: 12px;
   padding: 9px 12px;
@@ -71,8 +50,7 @@
 }
 
 .stage {
-  perspective: 1100px;
-  padding: 6px 0;
+  padding: 2px 0;
 }
 
 .floor {
@@ -82,13 +60,6 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-}
-
-.floor3d {
-  transform: rotateX(18deg);
-  transform-origin: center center;
-  box-shadow: 0 18px 28px rgba(21, 56, 46, 0.12);
 }
 
 .kitchen {

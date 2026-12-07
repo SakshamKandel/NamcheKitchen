@@ -22,7 +22,11 @@ export const reservationSchema = z
     phone: z.string().trim().min(7).max(25).regex(/^[+\d\s()\-]+$/),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-    guests: z.number().int().min(1).max(20),
+    guests: z
+      .number()
+      .int()
+      .min(1)
+      .max(13, 'Online bookings support up to 13 guests. For larger groups, please call (613) 761-1616.'),
     notes: z.string().trim().max(1000).default(''),
     table_id: z
       .string()

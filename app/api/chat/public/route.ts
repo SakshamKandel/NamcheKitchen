@@ -27,7 +27,7 @@ const reservationTool: GroqTool = {
         phone: { type: 'string', description: 'Guest phone number' },
         date: { type: 'string', description: 'Date in YYYY-MM-DD format' },
         time: { type: 'string', description: 'Ottawa local time in HH:MM format' },
-        guests: { type: 'integer', minimum: 1, maximum: 20 },
+        guests: { type: 'integer', minimum: 1, maximum: 13 },
         notes: { type: 'string', description: 'Optional dietary or seating notes' },
         confirmed: { type: 'boolean', description: 'True only when the guest has clearly said to submit the request' },
       },
