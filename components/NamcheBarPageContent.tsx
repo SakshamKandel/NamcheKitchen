@@ -6,7 +6,7 @@ import NamcheBarExplorer from './NamcheBarExplorer';
 import styles from './NamcheBarPageContent.module.css';
 
 export default async function NamcheBarPageContent() {
-  const drinks = await getMenu('drink');
+  const drinks = (await getMenu('drink')).filter(item => !/^wines?$/i.test(item.category.trim()));
 
   return (
     <>
@@ -18,7 +18,7 @@ export default async function NamcheBarPageContent() {
             <p className={styles.tagline}>Good Food. Great Drinks. Memorable Moments.</p>
             <p className={styles.lead}>
               Fully licensed and running at full capacity. Visit our welcoming bar for tap beer, local Ottawa
-              breweries, fine wine, top-shelf spirits, and zero-proof mocktails poured by our bartender.
+              breweries, top-shelf spirits, and zero-proof mocktails poured by our bartender.
             </p>
           </div>
 

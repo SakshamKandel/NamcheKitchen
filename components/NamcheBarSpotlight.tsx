@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, Beer, Wine, Sparkles, GlassWater } from 'lucide-react';
+import { ArrowUpRight, Beer, Award, Sparkles, GlassWater } from 'lucide-react';
 import NamcheBarSign from './NamcheBarSign';
 import styles from './NamcheBarSpotlight.module.css';
 
@@ -15,17 +15,17 @@ export default function NamcheBarSpotlight() {
           <p className={styles.tagline}>Good Food. Great Drinks. Memorable Moments.</p>
           <p className={styles.lead}>
             Fully licensed and running at full capacity. Pull up a stool for cold tap beer, local Ottawa breweries,
-            fine wines, spirits, and house mocktails poured by our bartender.
+            top-shelf spirits, and house mocktails poured by our bartender.
           </p>
 
           <ul className={styles.pills} aria-label="Namche Bar offerings">
             <li>
               <Beer size={16} aria-hidden="true" />
-              <span>Tap Beer &amp; Local Brews</span>
+              <span>Tap Beer</span>
             </li>
             <li>
-              <Wine size={16} aria-hidden="true" />
-              <span>Fine Wines</span>
+              <Award size={16} aria-hidden="true" />
+              <span>Local Ottawa Breweries</span>
             </li>
             <li>
               <Sparkles size={16} aria-hidden="true" />

@@ -59,7 +59,7 @@ export default async function Home() {
             From our beloved momo to comforting curries and Himalayan favourites, every plate is prepared with care.
             We’re delighted to have you at our table.
           </p>
-          <p>Stay for masala chai, mango lassi, tap beer, or a glass of wine at our fully licensed Namche Bar.</p>
+          <p>Stay for masala chai, mango lassi, cold tap beer, or a drink at our fully licensed Namche Bar.</p>
           <Link className="text-link" href="/about">
             Get to know Namche <ArrowUpRight size={20} />
           </Link>

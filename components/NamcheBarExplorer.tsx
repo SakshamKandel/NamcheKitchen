@@ -10,7 +10,6 @@ import styles from './NamcheBarExplorer.module.css';
 
 const CATEGORY_ORDER = [
   'Beers',
-  'Wines',
   'Spirits & Digestifs',
   'Signature Bar Drinks',
   'Zero-Proof Mocktails',
@@ -22,10 +21,6 @@ const CATEGORY_LABELS: Record<string, { title: string; subtitle: string }> = {
   Beers: {
     title: 'Tap Beer & Local Breweries',
     subtitle: 'Crisp lagers, Ottawa craft IPAs, and chilled bottles poured fresh at the bar.',
-  },
-  Wines: {
-    title: 'Wine Selection',
-    subtitle: 'Handpicked reds and whites to pair with momo, curries, and grilled platters.',
   },
   'Spirits & Digestifs': {
     title: 'Fine Spirits & Digestifs',
@@ -100,7 +95,7 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
           <Search size={18} aria-hidden="true" />
           <input
             type="search"
-            placeholder="Search beer, wine, spirits, mocktails…"
+            placeholder="Search beer, spirits, mocktails, teas…"
             aria-label="Search Namche Bar menu"
             value={query}
             onChange={e => setQuery(e.target.value)}

@@ -90,6 +90,21 @@ test('floor plan tables, validation schemas, bar price hiding, and copy rules ho
       const content = await fs.readFile(new URL('../' + file, import.meta.url), 'utf8');
       assert.equal(/cocktail/i.test(content), false, `Unexpected "cocktail" wording in ${file}`);
     }
+
+    // 6. Namche Bar pages & components must not display wine
+    const barOnlyFiles = [
+      'components/NamcheBarSign.tsx',
+      'components/NamcheBarSpotlight.tsx',
+      'components/NamcheBarPageContent.tsx',
+      'components/NamcheBarExplorer.tsx',
+      'app/namche-bar/page.tsx',
+      'app/drinks/page.tsx',
+    ];
+    for (const file of barOnlyFiles) {
+      const raw = await fs.readFile(new URL('../' + file, import.meta.url), 'utf8');
+      const content = raw.replace('/^wines?$/i', '');
+      assert.equal(/\bwines?\b/i.test(content), false, `Unexpected "wine" mention in ${file}`);
+    }
   } finally {
     hook.deregister();
   }

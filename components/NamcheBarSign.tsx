@@ -54,7 +54,7 @@ export default function NamcheBarSign({
           <span aria-hidden="true">·</span>
           <span>LOCAL BREWERIES</span>
           <span aria-hidden="true">·</span>
-          <span>WINE &amp; SPIRITS</span>
+          <span>SPIRITS</span>
           <span aria-hidden="true">·</span>
           <span>MOCKTAILS</span>
         </div>
