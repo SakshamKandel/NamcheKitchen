@@ -361,7 +361,7 @@ export default function ReservationForm() {
             value={guests}
             onChange={event => handleGuestsChange(Number(event.target.value))}
           >
-            {Array.from({ length: 13 }, (_, index) => (
+            {Array.from({ length: 50 }, (_, index) => (
               <option value={index + 1} key={index}>
                 {index + 1} {index ? 'guests' : 'guest'}
               </option>
@@ -442,8 +442,8 @@ export default function ReservationForm() {
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       <p className="form-note">
-        This is a reservation request. We’ll contact you to confirm availability. Your contact details are used to
-        manage your booking. <a href="/privacy">Privacy policy</a>
+        Your contact details are used to manage your booking. We may also send you occasional promotional emails,
+        special offers, and updates from Namche Kitchen—you can opt out at any time. <a href="/privacy">Privacy policy</a>
       </p>
       {error && (
         <p className="form-error" role="alert">

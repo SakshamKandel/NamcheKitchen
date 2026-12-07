@@ -26,7 +26,7 @@ export const reservationSchema = z
       .number()
       .int()
       .min(1)
-      .max(13, 'Online bookings support up to 13 guests. For larger groups, please call (613) 761-1616.'),
+      .max(50, 'Online bookings support up to 50 guests. For larger groups, please call (613) 761-1616.'),
     notes: z.string().trim().max(1000).default(''),
     table_id: z
       .string()

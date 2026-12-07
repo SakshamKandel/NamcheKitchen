@@ -20,20 +20,20 @@ const CATEGORY_ORDER = [
 
 const TAP_BEER_COLLAGE = [
   {
-    id: 'bar-craft-tap-beer',
-    alt: 'Chilled craft IPA and amber ale poured fresh at the Namche Bar draft taps',
+    id: 'bar-collage-namche-drinks-v2',
+    alt: 'Signature pours, draft beer, and chilled refreshers lined up at Namche Kitchen bar',
   },
   {
-    id: 'bar-lug-tread-ale',
-    alt: 'Cold golden local brewery ale with condensation on the Namche Bar counter',
+    id: 'bar-collage-row-drinks-v2',
+    alt: 'Four vibrant chilled botanical bar drinks lined up along the bar counter',
   },
   {
-    id: 'bar-budweiser-lager',
-    alt: 'Crisp golden draft lager served chilled at Namche Bar',
+    id: 'bar-collage-emerald-trio-v2',
+    alt: 'Three colourful chilled bar drinks served on a dark lounge table',
   },
   {
-    id: 'bar-corona-lime',
-    alt: 'Chilled golden lager with fresh lime at Namche Bar',
+    id: 'bar-collage-pour-trio-v2',
+    alt: 'Bartender pouring fresh spiced spirits into three garnished glasses at the bar',
   },
 ] as const;
 
@@ -156,20 +156,12 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
                 {isBeers && (
                   <>
                     <div className={styles.dineInBanner}>
-                      <span className={styles.dineInBadge}>
-                        <span className={styles.dineInDot} aria-hidden="true" />
-                        NAMCHE BAR · DINE-IN ONLY
-                      </span>
+                      <span className={styles.dineInBadge}>NAMCHE BAR · DINE-IN ONLY</span>
                     </div>
 
-                    <div className={styles.collage} aria-label="Tap Beer and Local Breweries gallery">
-                      {TAP_BEER_COLLAGE.map((photo, index) => (
-                        <figure
-                          key={photo.id}
-                          className={`${styles.collageTile} ${
-                            index === 0 || index === 3 ? styles.collageWide : styles.collageCompact
-                          }`}
-                        >
+                    <div className={styles.collage} aria-label="Namche Bar drinks gallery">
+                      {TAP_BEER_COLLAGE.map(photo => (
+                        <figure key={photo.id} className={styles.collageTile}>
                           <img src={`/api/images/${photo.id}`} alt={photo.alt} loading="lazy" />
                         </figure>
                       ))}
@@ -182,7 +174,6 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
                     {!isBeers &&
                       (alcoholic ? (
                         <span className={`${styles.dineInBadge} ${styles.sectionBadge}`}>
-                          <span className={styles.dineInDot} aria-hidden="true" />
                           NAMCHE BAR · DINE-IN ONLY
                         </span>
                       ) : (

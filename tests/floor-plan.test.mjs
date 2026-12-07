@@ -64,8 +64,8 @@ test('floor plan seats, validation schemas, bar price hiding, and copy rules hol
       guests: 2,
       notes: '',
     };
-    assert.equal(reservationSchema.safeParse({ ...baseBooking, guests: 13 }).success, true);
-    assert.equal(reservationSchema.safeParse({ ...baseBooking, guests: 14 }).success, false);
+    assert.equal(reservationSchema.safeParse({ ...baseBooking, guests: 50 }).success, true);
+    assert.equal(reservationSchema.safeParse({ ...baseBooking, guests: 51 }).success, false);
     assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: [] }).success, true);
     assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: ['T1-1', 'T1-2'] }).success, true);
     assert.equal(reservationSchema.safeParse({ ...baseBooking, seat_ids: ['BAD-1'] }).success, false);
@@ -137,10 +137,19 @@ test('floor plan seats, validation schemas, bar price hiding, and copy rules hol
       assert.match(content, /FLOOR_PLAN_ENABLED/, `Expected ${file} to gate on FLOOR_PLAN_ENABLED`);
     }
 
-    // 9. Tap Beer & Local Breweries renders the 4-photo collage and photo-free list
+    // 9. Tap Beer & Local Breweries renders the 4-photo multi-drink collage and photo-free list
     const barExplorer = await fs.readFile(new URL('../components/NamcheBarExplorer.tsx', import.meta.url), 'utf8');
     assert.match(barExplorer, /TAP_BEER_COLLAGE/);
+    assert.match(barExplorer, /bar-collage-namche-drinks-v2/);
     assert.match(barExplorer, /beerList/);
+
+    // 10. Privacy page removes Storage and access and includes promotional email notice on Privacy & Booking form
+    const privacyPage = await fs.readFile(new URL('../app/privacy/page.tsx', import.meta.url), 'utf8');
+    assert.equal(privacyPage.includes('Storage and access'), false);
+    assert.equal(privacyPage.includes('Neon database'), false);
+    assert.match(privacyPage, /promotional emails/i);
+    const reservationForm = await fs.readFile(new URL('../components/ReservationForm.tsx', import.meta.url), 'utf8');
+    assert.match(reservationForm, /promotional emails/i);
   } finally {
     hook.deregister();
   }
