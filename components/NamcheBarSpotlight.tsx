@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { RESERVATIONS_ENABLED } from '@/lib/features';
 import NamcheBarSign from './NamcheBarSign';
 import styles from './NamcheBarSpotlight.module.css';
 
@@ -29,9 +30,11 @@ export default function NamcheBarSpotlight() {
             <Link href="/namche-bar" className="button gold">
               Explore Namche Bar <ArrowUpRight size={18} />
             </Link>
-            <Link href="/reservations" className={styles.seatLink}>
-              Book a Bar Seat <ArrowUpRight size={17} />
-            </Link>
+            {RESERVATIONS_ENABLED && (
+              <Link href="/reservations" className={styles.seatLink}>
+                Book a Bar Seat <ArrowUpRight size={17} />
+              </Link>
+            )}
           </div>
         </div>
 

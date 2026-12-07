@@ -1,4 +1,5 @@
 import { digest,rateLimit,sameOrigin } from '@/lib/auth';
+import { RESERVATIONS_ENABLED } from '@/lib/features';
 import { reservationSchema } from '@/lib/validation';
 import { sendReservationEmails } from '@/lib/email';
 import { createReservationResult, getReservationClosure } from '@/lib/reservations';
@@ -12,6 +13,12 @@ function closedDateResponse(reason = '') {
 export async function POST(request:Request) {
   try {
     if(!sameOrigin(request)) return Response.json({error:'Invalid request origin.'},{status:403});
+    if (!RESERVATIONS_ENABLED) {
+      return Response.json(
+        { error: 'Online table booking is currently unavailable. Walk-ins are welcome, or call (613) 761-1616.' },
+        { status: 503 },
+      );
+    }
     const raw=await request.text();
     if(raw.length>6000) return Response.json({error:'Request is too large.'},{status:413});
     let input: unknown;

@@ -6,6 +6,7 @@ import { getMenu } from '@/lib/db';
 import { TableCTA, money } from '@/components/Shared';
 import Reviews from '@/components/Reviews';
 import NamcheBarSpotlight from '@/components/NamcheBarSpotlight';
+import { RESERVATIONS_ENABLED } from '@/lib/features';
 export const dynamic = 'force-dynamic';
 export default async function Home() {
   const menu = await getMenu();
@@ -37,9 +38,11 @@ export default async function Home() {
             <a className="button order-hero" href="https://online.namchekitchen.ca/">
               Online Order <ArrowUpRight size={19} />
             </a>
-            <Link className="button outline" href="/reservations">
-              Book a Table <ArrowUpRight size={19} />
-            </Link>
+            {RESERVATIONS_ENABLED && (
+              <Link className="button outline" href="/reservations">
+                Book a Table <ArrowUpRight size={19} />
+              </Link>
+            )}
           </div>
         </div>
       </section>

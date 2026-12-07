@@ -29,6 +29,7 @@ test('floor plan seats, validation schemas, bar price hiding, and copy rules hol
     } = await import('../lib/floor-plan.ts');
     const { reservationSchema, reservationTableSchema } = await import('../lib/validation.ts');
     const { isAlcoholicCategory, formatBarDisplayBadge } = await import('../lib/bar.ts');
+    const { RESERVATIONS_ENABLED } = await import('../lib/features.ts');
 
     // 1. 13 individual seats (4 at Table 1, 4 at Table 2, 5 at Bar Area)
     assert.equal(FLOOR_PLAN_SEATS.length, 13);
@@ -121,6 +122,18 @@ test('floor plan seats, validation schemas, bar price hiding, and copy rules hol
     assert.equal(/<svg/i.test(barSign), false, 'NamcheBarSign should not render an SVG icon');
     const floorPlan = await fs.readFile(new URL('../components/FloorPlan3D.tsx', import.meta.url), 'utf8');
     assert.equal(/\b3D\b|tilt3d/i.test(floorPlan), false, 'FloorPlan3D should not have 3D mode');
+
+    // 8. Public table booking is paused and gated across public route & APIs
+    assert.equal(RESERVATIONS_ENABLED, false);
+    for (const file of [
+      'app/reservations/page.tsx',
+      'app/api/reservations/route.ts',
+      'app/api/reservations/availability/route.ts',
+      'app/api/reservations/tables/route.ts',
+    ]) {
+      const content = await fs.readFile(new URL('../' + file, import.meta.url), 'utf8');
+      assert.match(content, /RESERVATIONS_ENABLED/, `Expected ${file} to gate on RESERVATIONS_ENABLED`);
+    }
   } finally {
     hook.deregister();
   }

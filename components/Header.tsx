@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { RESERVATIONS_ENABLED } from '@/lib/features';
 import styles from './Header.module.css';
 import SiteNotices from './SiteNotices';
 
@@ -53,9 +54,11 @@ export default function Header() {
                 </Link>
               );
             })}
-            <Link className={styles.reserve} href="/reservations" aria-current={path === '/reservations' ? 'page' : undefined}>
-              Book a Table
-            </Link>
+            {RESERVATIONS_ENABLED && (
+              <Link className={styles.reserve} href="/reservations" aria-current={path === '/reservations' ? 'page' : undefined}>
+                Book a Table
+              </Link>
+            )}
             <a className={styles.order} href="https://online.namchekitchen.ca/">
               Online Order <ArrowUpRight size={16} />
             </a>

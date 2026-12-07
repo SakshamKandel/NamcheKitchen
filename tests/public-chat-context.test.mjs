@@ -73,3 +73,17 @@ test('public chat callers can omit closures and preserve conversation behavior',
   assert.deepEqual(publicChatMessages('[]', conversation), publicChatMessages('[]', conversation, []));
   assert.deepEqual(publicChatMessages('[]', conversation).slice(1), conversation);
 });
+
+test('public chat pauses table booking and omits closure data when reservations are disabled', () => {
+  const messages = publicChatMessages(
+    '["Momo",15]',
+    [{ role: 'user', content: 'Can I reserve a table?' }],
+    ['2026-10-24'],
+    { reservationsEnabled: false },
+  );
+  const system = messages[0].content;
+  assert.match(system, /Online table booking is currently paused/i);
+  assert.match(system, /\(613\) 761-1616/);
+  assert.equal(system.includes('create_reservation'), false);
+  assert.equal(system.includes('CURRENT CLOSED RESERVATION DATES'), false);
+});

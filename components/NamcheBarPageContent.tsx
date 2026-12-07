@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getMenu } from '@/lib/db';
+import { RESERVATIONS_ENABLED } from '@/lib/features';
 import PageSections from './PageSections';
 import NamcheBarSign from './NamcheBarSign';
 import NamcheBarExplorer from './NamcheBarExplorer';
@@ -46,7 +47,11 @@ export default async function NamcheBarPageContent() {
         <Link href="/namche-bar" aria-current="page">
           Namche Bar
         </Link>
-        <Link href="/reservations">Book a Table</Link>
+        {RESERVATIONS_ENABLED ? (
+          <Link href="/reservations">Book a Table</Link>
+        ) : (
+          <a href="https://online.namchekitchen.ca/">Online Order ↗</a>
+        )}
       </div>
 
       <NamcheBarExplorer items={drinks} />

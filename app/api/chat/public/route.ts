@@ -8,6 +8,7 @@ import {
 } from '@/lib/chat';
 import { compactPublicMenuContext, publicChatMessages, publicConversationHistory } from '@/lib/public-chat';
 import { closedReservationDates } from '@/lib/reservations';
+import { RESERVATIONS_ENABLED } from '@/lib/features';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,9 @@ const reservationTool: GroqTool = {
 };
 
 function messageText(value: string | null | undefined) {
-  return value?.trim() || 'I can help with the menu or a table reservation. What would you like to know?';
+  return value?.trim() || (RESERVATIONS_ENABLED
+    ? 'I can help with the menu or a table reservation. What would you like to know?'
+    : 'I can help with the menu, drinks, or visiting details. What would you like to know?');
 }
 
 export async function POST(request: Request) {
@@ -62,10 +65,23 @@ export async function POST(request: Request) {
     // browser history as context only; authoritative menu data stays in DB.
     const incoming = publicConversationHistory(parsed.data.messages);
     const latestUserMessage = [...incoming].reverse().find(item => item.role === 'user')?.content || '';
-    const [menu, availability] = await Promise.all([availableMenuItems(), closedReservationDates()]);
-    const messages: GroqMessage[] = publicChatMessages(compactPublicMenuContext(menu), incoming, availability.closedDates);
-    let completion = await completeGroq(messages, { tools: [reservationTool], parallelToolCalls: false, maxTokens: 800, temperature: 0.2 });
-    const toolCalls = completion.message.tool_calls || [];
+    const [menu, availability] = await Promise.all([
+      availableMenuItems(),
+      RESERVATIONS_ENABLED ? closedReservationDates() : Promise.resolve({ closedDates: [] as string[] }),
+    ]);
+    const messages: GroqMessage[] = publicChatMessages(
+      compactPublicMenuContext(menu),
+      incoming,
+      availability.closedDates,
+      { reservationsEnabled: RESERVATIONS_ENABLED },
+    );
+    let completion = await completeGroq(
+      messages,
+      RESERVATIONS_ENABLED
+        ? { tools: [reservationTool], parallelToolCalls: false, maxTokens: 800, temperature: 0.2 }
+        : { maxTokens: 800, temperature: 0.2 },
+    );
+    const toolCalls = RESERVATIONS_ENABLED ? (completion.message.tool_calls || []) : [];
     if (!toolCalls.length) {
       return Response.json({ message: messageText(completion.message.content), model: completion.model });
     }

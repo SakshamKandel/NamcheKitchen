@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Search, ArrowUpRight } from 'lucide-react';
 import type { MenuItem } from '@/lib/db';
 import { isAlcoholicCategory } from '@/lib/bar';
+import { RESERVATIONS_ENABLED } from '@/lib/features';
 import { money } from './Shared';
 import styles from './NamcheBarExplorer.module.css';
 
@@ -182,13 +183,31 @@ export default function NamcheBarExplorer({ items }: { items: MenuItem[] }) {
       <div className={styles.ctaStrip}>
         <div>
           <span className="eyebrow">NAMCHE BAR · 1230 WELLINGTON ST. W</span>
-          <h2>Ready for a table or a seat at the bar?</h2>
-          <p>Select your individual seat at a table or at Namche Bar on our interactive floor map.</p>
+          {RESERVATIONS_ENABLED ? (
+            <>
+              <h2>Ready for a table or a seat at the bar?</h2>
+              <p>Select your individual seat at a table or at Namche Bar on our interactive floor map.</p>
+            </>
+          ) : (
+            <>
+              <h2>Visit us at Namche Bar.</h2>
+              <p>
+                Drop in on Wellington Street West for cold tap beer, spirits, mocktails, and fresh Nepali
+                dishes—or call (613) 761-1616.
+              </p>
+            </>
+          )}
         </div>
         <div className={styles.ctaButtons}>
-          <Link href="/reservations" className="button gold">
-            Book a Table or Bar Seat <ArrowUpRight size={18} />
-          </Link>
+          {RESERVATIONS_ENABLED ? (
+            <Link href="/reservations" className="button gold">
+              Book a Table or Bar Seat <ArrowUpRight size={18} />
+            </Link>
+          ) : (
+            <Link href="/visit" className="button gold">
+              Plan Your Visit <ArrowUpRight size={18} />
+            </Link>
+          )}
           <a href="https://online.namchekitchen.ca/" className="button outline">
             Online Order <ArrowUpRight size={18} />
           </a>

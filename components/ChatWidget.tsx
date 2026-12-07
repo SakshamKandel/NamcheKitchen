@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bot, ChevronDown, MessageCircle, Send, ShieldCheck, UserRound, X } from 'lucide-react';
+import { RESERVATIONS_ENABLED } from '@/lib/features';
 
 type ChatRole = 'user' | 'assistant';
 type ChatMessage = { role: ChatRole; content: string };
 type ChatImage = { name: string; type: 'image/jpeg' | 'image/png' | 'image/webp'; data: string };
 type OwnerProposal = { token: string; summary: string; tool: string };
 
-const publicWelcome =
-  "Namaste! I can help you explore today’s menu and request a table. I can’t edit the menu or change restaurant content.";
+const publicWelcome = RESERVATIONS_ENABLED
+  ? "Namaste! I can help you explore today’s menu and request a table. I can’t edit the menu or change restaurant content."
+  : "Namaste! I can help you explore today’s menu, Namche Bar drinks, catering, and visiting details. I can’t edit the menu or change restaurant content.";
 const ownerWelcome =
   'Namaste. I can read your menu and prepare changes to names, descriptions, prices, availability, featured dishes, and food images. I will show you a review before anything is saved.';
 
@@ -136,7 +138,11 @@ function ChatPanel({ owner = false, onClose }: { owner?: boolean; onClose?: () =
     }
   }
 
-  const suggestions = owner ? ['Show hidden dishes', 'What needs an image?', 'Review menu categories'] : ['What is on the menu?', 'I want to reserve a table', 'What are your hours?'];
+  const suggestions = owner
+    ? ['Show hidden dishes', 'What needs an image?', 'Review menu categories']
+    : RESERVATIONS_ENABLED
+      ? ['What is on the menu?', 'I want to reserve a table', 'What are your hours?']
+      : ['What is on the menu?', 'What is at Namche Bar?', 'What are your hours?'];
 
   return (
     <section className={`chat-panel ${owner ? 'chat-panel-owner' : ''}`} aria-label={owner ? 'Owner AI assistant' : 'Namche Kitchen assistant'}>
@@ -144,7 +150,7 @@ function ChatPanel({ owner = false, onClose }: { owner?: boolean; onClose?: () =
         <div>
           <img className="chat-logo" src="/api/images/logo" alt="Namche Kitchen" />
           <h2>{owner ? 'Manage your kitchen.' : 'How can we help?'}</h2>
-          <p>{owner ? 'Menu and image operations stay behind your staff session.' : 'Menu questions and table requests.'}</p>
+          <p>{owner ? 'Menu and image operations stay behind your staff session.' : RESERVATIONS_ENABLED ? 'Menu questions and table requests.' : 'Menu, drinks, and visiting questions.'}</p>
         </div>
         {onClose && <button className="chat-close" type="button" onClick={onClose} aria-label="Close assistant"><X size={19} /></button>}
       </header>
@@ -159,10 +165,10 @@ function ChatPanel({ owner = false, onClose }: { owner?: boolean; onClose?: () =
       <form className="chat-composer" onSubmit={event => { event.preventDefault(); void sendMessage(); }}>
         {owner && <label className="chat-upload" title="Attach a menu image"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.currentTarget.value = ''; }} disabled={busy || uploadingImage} /><span aria-hidden="true">{uploadingImage ? '…' : attachment ? '✓' : '+'}</span><span className="sr-only">Attach a menu image</span></label>}
         <label className="sr-only" htmlFor={owner ? 'owner-chat-input' : 'public-chat-input'}>Message the assistant</label>
-        <input id={owner ? 'owner-chat-input' : 'public-chat-input'} value={input} onChange={event => setInput(event.target.value)} placeholder={owner ? 'Ask to review or update the menu…' : 'Ask about the menu or a table…'} maxLength={1200} disabled={busy || uploadingImage} />
+        <input id={owner ? 'owner-chat-input' : 'public-chat-input'} value={input} onChange={event => setInput(event.target.value)} placeholder={owner ? 'Ask to review or update the menu…' : RESERVATIONS_ENABLED ? 'Ask about the menu or a table…' : 'Ask about the menu, drinks, or visiting…'} maxLength={1200} disabled={busy || uploadingImage} />
         <button type="submit" aria-label="Send message" disabled={busy || !input.trim()}><Send size={18} /></button>
       </form>
-      <p className="chat-disclaimer">{owner ? <><ShieldCheck size={13} /> Owner actions require confirmation and your staff session.</> : <><ShieldCheck size={13} /> I can request a reservation, but only staff can confirm it.</>}</p>
+      <p className="chat-disclaimer">{owner ? <><ShieldCheck size={13} /> Owner actions require confirmation and your staff session.</> : RESERVATIONS_ENABLED ? <><ShieldCheck size={13} /> I can request a reservation, but only staff can confirm it.</> : <><ShieldCheck size={13} /> Read-only menu &amp; restaurant assistant. Call (613) 761-1616 for immediate help.</>}</p>
     </section>
   );
 }
