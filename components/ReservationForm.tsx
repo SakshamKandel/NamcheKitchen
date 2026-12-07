@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { formatSeatSelection } from '@/lib/floor-plan';
+import { FLOOR_PLAN_ENABLED } from '@/lib/features';
 import FloorPlan3D from './FloorPlan3D';
 import styles from './ReservationForm.module.css';
 
@@ -169,7 +170,7 @@ export default function ReservationForm() {
   }, []);
 
   useEffect(() => {
-    if (!selectedDate || dateClosed || dateOutsideRange) {
+    if (!FLOOR_PLAN_ENABLED || !selectedDate || dateClosed || dateOutsideRange) {
       setBookedSeatIds([]);
       return;
     }
@@ -178,6 +179,7 @@ export default function ReservationForm() {
 
   function handleGuestsChange(nextGuests: number) {
     setGuests(nextGuests);
+    if (!FLOOR_PLAN_ENABLED) return;
     setSelectedSeatIds(current => {
       if (current.length > nextGuests) {
         setSeatNotice(`Adjusted seat selection to match ${nextGuests} ${nextGuests === 1 ? 'guest' : 'guests'}.`);
@@ -201,7 +203,7 @@ export default function ReservationForm() {
         body: JSON.stringify({
           ...data,
           guests,
-          seat_ids: selectedSeatIds,
+          seat_ids: FLOOR_PLAN_ENABLED ? selectedSeatIds : [],
         }),
       });
       const result = await response.json();
@@ -221,7 +223,7 @@ export default function ReservationForm() {
       if (typeof result.id !== 'string') throw new Error('Please try again.');
       setSuccess({
         id: result.id,
-        seatLabel: selectedSeatIds.length ? formatSeatSelection(selectedSeatIds) : null,
+        seatLabel: FLOOR_PLAN_ENABLED && selectedSeatIds.length ? formatSeatSelection(selectedSeatIds) : null,
       });
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Please try again.');
@@ -394,34 +396,36 @@ export default function ReservationForm() {
           />
         </label>
 
-        <div className={`span-2 ${styles.floorSection}`}>
-          <div className={styles.floorHeader}>
-            <div>
-              <span className={styles.floorEyebrow}>SEATING PREFERENCE · OPTIONAL</span>
-              <h3>Select your seats</h3>
+        {FLOOR_PLAN_ENABLED && (
+          <div className={`span-2 ${styles.floorSection}`}>
+            <div className={styles.floorHeader}>
+              <div>
+                <span className={styles.floorEyebrow}>SEATING PREFERENCE · OPTIONAL</span>
+                <h3>Select your seats</h3>
+              </div>
+              <span className={styles.selectedSummary}>
+                {selectedSeatIds.length ? formatSeatSelection(selectedSeatIds) : 'Best available'}
+              </span>
             </div>
-            <span className={styles.selectedSummary}>
-              {selectedSeatIds.length ? formatSeatSelection(selectedSeatIds) : 'Best available'}
-            </span>
+            {seatNotice && (
+              <p className={styles.tableNotice} role="status">
+                {seatNotice}
+              </p>
+            )}
+            <FloorPlan3D
+              mode="client"
+              guests={guests}
+              selectedSeatIds={selectedSeatIds}
+              bookedSeatIds={bookedSeatIds}
+              onChangeSeats={nextSeats => {
+                setSelectedSeatIds(nextSeats);
+                setSeatNotice('');
+                setError('');
+              }}
+              disabled={busy}
+            />
           </div>
-          {seatNotice && (
-            <p className={styles.tableNotice} role="status">
-              {seatNotice}
-            </p>
-          )}
-          <FloorPlan3D
-            mode="client"
-            guests={guests}
-            selectedSeatIds={selectedSeatIds}
-            bookedSeatIds={bookedSeatIds}
-            onChangeSeats={nextSeats => {
-              setSelectedSeatIds(nextSeats);
-              setSeatNotice('');
-              setError('');
-            }}
-            disabled={busy}
-          />
-        </div>
+        )}
 
         <label className="span-2">
           Anything we should know? <span className="optional">Optional</span>

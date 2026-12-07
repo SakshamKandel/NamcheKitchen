@@ -1,4 +1,5 @@
 import { session, sameOrigin } from '@/lib/auth';
+import { FLOOR_PLAN_ENABLED } from '@/lib/features';
 import { reservationTableSchema } from '@/lib/validation';
 import { assignReservationTable } from '@/lib/reservations';
 
@@ -8,6 +9,12 @@ export async function PATCH(request: Request) {
   try {
     if (!sameOrigin(request) || !(await session())) {
       return new Response(null, { status: 401 });
+    }
+    if (!FLOOR_PLAN_ENABLED) {
+      return Response.json(
+        { error: 'Interactive seat assignment is currently unavailable.' },
+        { status: 503 },
+      );
     }
     let body: unknown;
     try {

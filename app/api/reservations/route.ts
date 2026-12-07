@@ -1,5 +1,5 @@
 import { digest,rateLimit,sameOrigin } from '@/lib/auth';
-import { RESERVATIONS_ENABLED } from '@/lib/features';
+import { FLOOR_PLAN_ENABLED, RESERVATIONS_ENABLED } from '@/lib/features';
 import { reservationSchema } from '@/lib/validation';
 import { sendReservationEmails } from '@/lib/email';
 import { createReservationResult, getReservationClosure } from '@/lib/reservations';
@@ -25,7 +25,7 @@ export async function POST(request:Request) {
     try { input=JSON.parse(raw); } catch { return Response.json({error:'Send a valid reservation request.'},{status:400}); }
     const parsed=reservationSchema.safeParse(input);
     if(!parsed.success) return Response.json({error:parsed.error.issues[0].message},{status:400});
-    const data=parsed.data;
+    const data = FLOOR_PLAN_ENABLED ? parsed.data : { ...parsed.data, seat_ids: [], table_id: null };
     const closure=await getReservationClosure(data.date);
     if(closure) return closedDateResponse(closure.reason);
     if(!await rateLimit('booking:'+digest(data.email.toLowerCase()),3,60)||!await rateLimit('bookings-global',100,60)) {

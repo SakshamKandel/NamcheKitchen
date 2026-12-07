@@ -1,4 +1,4 @@
-import { RESERVATIONS_ENABLED } from '@/lib/features';
+import { FLOOR_PLAN_ENABLED, RESERVATIONS_ENABLED } from '@/lib/features';
 import { getBookedSeatsForSlot } from '@/lib/reservations';
 import { isCalendarDate } from '@/lib/reservation-dates';
 
@@ -8,9 +8,9 @@ export const dynamic = 'force-dynamic';
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export async function GET(request: Request) {
-  if (!RESERVATIONS_ENABLED) {
+  if (!RESERVATIONS_ENABLED || !FLOOR_PLAN_ENABLED) {
     return Response.json(
-      { error: 'Online table booking is currently unavailable.' },
+      { error: 'Interactive seat selection is currently unavailable.' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }

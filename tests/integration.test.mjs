@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import postgres from 'postgres';
-import { RESERVATIONS_ENABLED } from '../lib/features.ts';
+import { FLOOR_PLAN_ENABLED, RESERVATIONS_ENABLED } from '../lib/features.ts';
 const base=process.env.TEST_BASE_URL||'http://localhost:3000';
 const sql=postgres(process.env.DATABASE_URL,{ssl:'require',max:1});
 const request=(path,method='GET',body,cookie='',origin=base)=>fetch(base+path,{method,headers:{'Content-Type':'application/json',Origin:origin,...(cookie?{Cookie:cookie}:{})},body:body?JSON.stringify(body):undefined});
@@ -15,6 +15,9 @@ test('Neon-backed admin, menu, images and reservations work with access controls
   const crossOrigin=await request('/api/reservations','POST',{},'','https://untrusted.example');assert.equal(crossOrigin.status,403);
   if(RESERVATIONS_ENABLED){
    const invalid=await request('/api/reservations','POST',{name:'Test',email:'test@example.com',phone:'6137611616',date:'2026-02-31',time:'18:00',guests:2});assert.equal(invalid.status,400);
+   if(!FLOOR_PLAN_ENABLED){
+    const pausedTables=await request('/api/reservations/tables?date=2026-12-20');assert.equal(pausedTables.status,503);
+   }
   }else{
    const pausedPost=await request('/api/reservations','POST',{name:'Test',email:'test@example.com',phone:'6137611616',date:'2026-12-20',time:'18:00',guests:2});assert.equal(pausedPost.status,503);
    const pausedAvailability=await request('/api/reservations/availability');assert.equal(pausedAvailability.status,503);
