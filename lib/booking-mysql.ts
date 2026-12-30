@@ -39,7 +39,9 @@ let pool: Pool | undefined;
 let setup: Promise<void> | undefined;
 let imported = false;
 let quotaBlocked = false;
-export const historyPending = () => useMySQL && !imported;
+// Leave legacy imports off after the independent MySQL cutover.
+const importLegacy = process.env.IMPORT_NEON_HISTORY === 'true';
+export const historyPending = () => useMySQL && importLegacy && !imported;
 let retryAt = 0;
 let pending: Promise<void> | undefined;
 
@@ -100,7 +102,16 @@ async function importHistory(db: Pool) {
   await locked(db, async tx => {
     const [state] = await rows(tx, 'SELECT imported_at FROM booking_import WHERE id=1');
     if (state.imported_at) return;
+    // Email recoveries have a generated UUID with the original short reference.
+    // Reconcile only a matching guest and slot, preserving the later staff decision.
     for (const r of bookings) {
+      const recovered = await rows(tx,`SELECT id FROM reservations WHERE LEFT(id,8)=LEFT(?,8) AND email=?
+        AND date=? AND time=? AND notes LIKE 'Recovered from email.%'`,[r.id,r.email,r.date,r.time]);
+      if (recovered.length === 1) {
+        await tx.execute('UPDATE reservations SET id=?,created_at=?,table_id=?,seat_ids=?,notes=CONCAT(notes,CHAR(10),?) WHERE id=?',
+          [r.id,r.created_at,r.table_id,JSON.stringify(r.seat_ids),r.notes,recovered[0].id]);
+        continue;
+      }
       await tx.execute(`INSERT INTO reservations
         (id,name,email,phone,date,time,guests,notes,status,cancellation_note,table_id,seat_ids,created_at)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
@@ -137,6 +148,7 @@ export async function mysqlWrite<T>(task: (tx: PoolConnection) => Promise<T>) {
 
 export async function bookingDatabase() {
   const db = await mysqlDatabase();
+  if (!importLegacy) return db;
   if (!imported && Date.now() >= retryAt) {
     pending ??= importHistory(db).catch(error => {
       quotaBlocked = error?.code === '53000';

@@ -15,7 +15,9 @@ async function getPhoto(id: string) {
   const cached = cache.get(id);
   if (cached && cached.expires > Date.now()) return cached;
 
-  const [row] = await sql`select mime,data from namche.images where id=${id}`;
+  const row = process.env.BOOKING_MYSQL_URL
+    ? await (await import('@/lib/mysql-menu')).photo(id)
+    : (await sql`select mime,data from namche.images where id=${id}`)[0];
   if (!row) return null;
   const photo: Photo = { mime: row.mime, data: row.data, expires: Date.now() + 86_400_000 };
   const previous = cache.get(id);

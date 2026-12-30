@@ -24,14 +24,13 @@ const cookie = 'namche_session';
 const lifetime = 8 * 60 * 60;
 type Staff = { id: string; username: string };
 
-// The seeded owner keeps the same ID for notices and other Neon foreign keys.
-// Never accept the old owner password or an old Neon owner session after cutover.
+// Never accept a pre-cutover password or session in MySQL mode.
 export async function signIn(username: string, password: string) {
-  const local = useMySQL && username === 'admin';
+  const local = useMySQL;
   const [account] = local
-    ? await rows(await mysqlDatabase(), "SELECT id,password_hash FROM staff_accounts WHERE username=? AND id='owner'", [username])
+    ? await rows(await mysqlDatabase(), "SELECT id,password_hash FROM staff_accounts WHERE username=?", [username])
     : await sql`SELECT id,password_hash FROM namche.admins WHERE username=${username}`;
-  if (!account || (useMySQL && !local && account.id === 'owner') || !verifyPassword(password, account.password_hash)) return false;
+  if (!account || !verifyPassword(password, account.password_hash)) return false;
 
   const token = (local ? 'm.' : '') + randomBytes(32).toString('hex');
   if (local) {
@@ -54,7 +53,8 @@ export async function signIn(username: string, password: string) {
 export async function session(): Promise<Staff | null> {
   const token = (await cookies()).get(cookie)?.value;
   if (!token) return null;
-  if (useMySQL && token.startsWith('m.')) {
+  if (useMySQL) {
+    if (!token.startsWith('m.')) return null;
     const [staff] = await rows(await mysqlDatabase(), `SELECT a.id,a.username FROM staff_sessions s
       JOIN staff_accounts a ON a.id=s.admin_id WHERE s.token_hash=? AND s.expires_at>UTC_TIMESTAMP()`, [digest(token)]);
     return staff ? { id: staff.id, username: staff.username } : null;
@@ -62,7 +62,7 @@ export async function session(): Promise<Staff | null> {
   // A browser with a pre-cutover cookie must still be able to reach the login form.
   const [staff] = await sql`SELECT a.id,a.username FROM namche.sessions s JOIN namche.admins a ON a.id=s.admin_id
     WHERE s.token_hash=${digest(token)} AND s.expires_at>now()`.catch(() => []);
-  if (!staff || (useMySQL && staff.id === 'owner')) return null;
+  if (!staff) return null;
   return { id: staff.id, username: staff.username };
 }
 
@@ -72,7 +72,7 @@ export async function signOut() {
   if (token) {
     if (useMySQL && token.startsWith('m.')) {
       await (await mysqlDatabase()).execute('DELETE FROM staff_sessions WHERE token_hash=?', [digest(token)]);
-    } else {
+    } else if (!useMySQL) {
       await sql`DELETE FROM namche.sessions WHERE token_hash=${digest(token)}`;
     }
   }
@@ -80,7 +80,7 @@ export async function signOut() {
 }
 
 export async function changePassword(admin: Staff, current: string, password: string) {
-  const changed = useMySQL && admin.id === 'owner'
+  const changed = useMySQL
     ? await mysqlWrite(async tx => {
         const [row] = await rows(tx, 'SELECT password_hash FROM staff_accounts WHERE id=? FOR UPDATE', [admin.id]);
         if (!row || !verifyPassword(current, row.password_hash)) return false;
@@ -101,5 +101,5 @@ export async function changePassword(admin: Staff, current: string, password: st
 
 export function sameOrigin(request:Request){const origin=request.headers.get('origin');if(!origin)return false;try{const parsed=new URL(origin);if(!['http:','https:'].includes(parsed.protocol))return false;if(process.env.APP_ORIGIN)return parsed.origin===new URL(process.env.APP_ORIGIN).origin;return parsed.host===request.headers.get('host');}catch{return false;}}
 export async function rateLimit(key:string,max:number,minutes:number){
-  if (useMySQL && (key.startsWith('booking:') || key === 'bookings-global' || key.startsWith('login:') || key.startsWith('password:'))) return mysqlBookingLimit(key, max, minutes);
+  if (useMySQL) return mysqlBookingLimit(key, max, minutes);
   const result=await sql`insert into namche.rate_limits(key,count,expires_at) values(${key},1,now()+${minutes}*interval '1 minute') on conflict(key) do update set count=case when namche.rate_limits.expires_at<now() then 1 else namche.rate_limits.count+1 end,expires_at=case when namche.rate_limits.expires_at<now() then excluded.expires_at else namche.rate_limits.expires_at end returning count`;return result[0].count<=max;}

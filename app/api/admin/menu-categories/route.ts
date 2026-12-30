@@ -25,6 +25,10 @@ async function findCategory(db: CategorySql, kind: string, name: string) {
 export async function GET() {
   try {
     if (!await session()) return Response.json({ error: 'Please sign in.' }, { status: 401, headers: noStore });
+    if (process.env.BOOKING_MYSQL_URL) {
+      const categories = await (await import('@/lib/mysql-menu')).categories();
+      return Response.json({ categories }, { headers: noStore });
+    }
     const categories = await sql<Category[]>`
       with categories as (
         select kind,name from namche.menu_categories union select kind,category as name from namche.menu_items
@@ -52,6 +56,7 @@ async function changeCategory(request: Request, action: 'add' | 'rename' | 'remo
     const parsed = schema.safeParse(input);
     if (!parsed.success) return Response.json({ error: parsed.error.issues[0].message }, { status: 400 });
     const data = parsed.data as z.infer<typeof categorySchema> & { newName?: string; replacement?: string };
+    if (process.env.BOOKING_MYSQL_URL) return await (await import('@/lib/mysql-menu')).changeCategory(action,data);
     const { kind, name } = data;
     return await sql.begin(async tx => {
       // Also blocks concurrent menu item writes while categories and their items move together.

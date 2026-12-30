@@ -12,6 +12,7 @@ const serialize = (row: NoticeRow): SiteNotice => ({
 
 export async function getNotices(onlyVisible = false) {
   const { today } = reservationDateRange();
+  if (process.env.BOOKING_MYSQL_URL) return (await import('./mysql-notices')).list(today,onlyVisible);
   const rows = await sql<NoticeRow[]>`select id,title,message,type,enabled,
     to_char(starts_on,'YYYY-MM-DD') as starts_on,to_char(ends_on,'YYYY-MM-DD') as ends_on,
     to_char(event_date,'YYYY-MM-DD') as event_date,created_at,updated_at
@@ -22,6 +23,7 @@ export async function getNotices(onlyVisible = false) {
 }
 
 export async function saveNotice(input: NoticeInput, adminId: string, id?: string) {
+  if (process.env.BOOKING_MYSQL_URL) return (await import('./mysql-notices')).save(input,adminId,id);
   const noticeId = id || randomUUID();
   const rows = id
     ? await sql<NoticeRow[]>`update namche.site_notices set title=${input.title},message=${input.message},type=${input.type},
@@ -37,6 +39,7 @@ export async function saveNotice(input: NoticeInput, adminId: string, id?: strin
 }
 
 export async function removeNotice(id: string) {
+  if (process.env.BOOKING_MYSQL_URL) return (await import('./mysql-notices')).remove(id);
   const rows = await sql`delete from namche.site_notices where id=${id} returning id`;
   return rows.length > 0;
 }

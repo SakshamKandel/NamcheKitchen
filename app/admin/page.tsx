@@ -9,6 +9,11 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Staff Administration', robots: { index: false, follow: false } };
 
 async function loadMenu() {
+  if (useMySQL) {
+    const catalog = await import('@/lib/mysql-menu');
+    const [items,images] = await Promise.all([catalog.menuItems(), catalog.imageIds()]);
+    return {items,images};
+  }
   const [items, images] = await Promise.all([
     sql<MenuItem[]>`select * from namche.menu_items order by sort_order,name`,
     sql`select id from namche.images order by id`,
@@ -30,6 +35,7 @@ export default async function Admin() {
       key={String(Boolean(menu))}
       menuAvailable={Boolean(menu)}
       historyPending={importing}
+      independentBookings={useMySQL && !importing}
       bookingsAvailable={Boolean(bookings)}
       items={JSON.parse(JSON.stringify(menu?.items ?? []))}
       reservations={JSON.parse(JSON.stringify(bookings ?? []))}

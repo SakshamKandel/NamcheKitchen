@@ -19,6 +19,7 @@ await pgAdmin.unsafe('CREATE DATABASE ' + dbName);
 await mysqlAdmin.query('CREATE DATABASE ' + dbName);
 target.pathname = source.pathname = '/' + dbName;
 process.env.BOOKING_MYSQL_URL = target.href;
+process.env.IMPORT_NEON_HISTORY = 'true';
 const pg = postgres(source.href);
 let blocked = true;
 globalThis.testBookingSource = {

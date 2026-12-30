@@ -109,10 +109,12 @@ export function ownerMenuPromptContext(items: MenuItem[]) {
 }
 
 export async function allMenuItems() {
+  if (process.env.BOOKING_MYSQL_URL) return (await import('./mysql-menu')).menuItems();
   return sql<MenuItem[]>`select * from namche.menu_items order by kind, sort_order, name`;
 }
 
 export async function availableMenuItems() {
+  if (process.env.BOOKING_MYSQL_URL) return (await allMenuItems()).filter(item => item.available);
   const [food, drinks] = await Promise.all([
     sql<MenuItem[]>`select * from namche.menu_items where kind='food' and available=true order by sort_order,name`,
     sql<MenuItem[]>`select * from namche.menu_items where kind='drink' and available=true order by sort_order,name`,
@@ -194,7 +196,8 @@ export async function storeChatImage(input: { type: string; data: string }) {
     .webp({ quality: 85 })
     .toBuffer();
   const id = randomUUID();
-  await sql`insert into namche.images(id,mime,data) values(${id},'image/webp',${data})`;
+  if (process.env.BOOKING_MYSQL_URL) await (await import('./mysql-menu')).upload(id,data);
+  else await sql`insert into namche.images(id,mime,data) values(${id},'image/webp',${data})`;
   return id;
 }
 

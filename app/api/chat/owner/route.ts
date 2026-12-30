@@ -11,6 +11,7 @@ import {
 } from '@/lib/chat';
 import { sql, type MenuItem } from '@/lib/db';
 import { useMySQL } from '@/lib/booking-mysql';
+import * as catalog from '@/lib/mysql-menu';
 import { mysqlReservations } from '@/lib/mysql-reservations';
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
@@ -193,13 +194,16 @@ async function runOwnerTool(name: string, rawArgs: unknown, attachment: { type: 
     // holds complete values; get_menu_item reads one full row when needed.
     return { ok: true, items: items.map(item => ({ id: item.id, name: item.name, category: item.category, kind: item.kind, price: item.price, image_id: item.image_id, available: item.available, featured: item.featured, sort_order: item.sort_order })) };
   }
+  const getItem = async (id:string) => useMySQL
+    ? catalog.menuItem(id)
+    : (await sql<MenuItem[]>`select * from namche.menu_items where id=${id} limit 1`)[0];
   if (name === 'get_menu_item') {
     const id = typeof rawArgs === 'object' && rawArgs !== null && typeof (rawArgs as { id?: unknown }).id === 'string'
       ? (rawArgs as { id: string }).id.trim() : '';
     if (!id) return { ok: false, message: 'Provide a menu item id from list_menu.' };
-    const rows = await sql<MenuItem[]>`select * from namche.menu_items where id=${id} limit 1`;
-    if (!rows.length) return { ok: false, message: 'I could not find that menu item id.' };
-    return { ok: true, item: rows[0] };
+    const item = await getItem(id);
+    if (!item) return { ok: false, message: 'I could not find that menu item id.' };
+    return { ok: true, item };
   }
   if (name === 'list_reservations') {
     const parsed = typeof rawArgs === 'object' && rawArgs !== null ? rawArgs as { limit?: unknown } : {};
@@ -225,7 +229,7 @@ async function runOwnerTool(name: string, rawArgs: unknown, attachment: { type: 
     }
     const { id: requestedId, ...changes } = args.data;
     const existing = requestedId
-      ? (await sql<MenuItem[]>`select * from namche.menu_items where id=${requestedId} limit 1`)[0]
+      ? await getItem(requestedId)
       : undefined;
     if (requestedId && !existing) return { ok: false, message: 'I could not find that menu item id.' };
     const base = existing || {
@@ -240,11 +244,12 @@ async function runOwnerTool(name: string, rawArgs: unknown, attachment: { type: 
     const data = menuSchema.safeParse(candidate);
     if (!data.success) return { ok: false, message: data.error.issues[0]?.message || 'The menu item needs a name and category.' };
     if (data.data.image_id) {
-      const image = await sql`select id from namche.images where id=${data.data.image_id} limit 1`;
-      if (!image.length) return { ok: false, message: 'That image id does not exist. Upload or choose an existing image first.' };
+      const image = useMySQL ? await catalog.imageExists(data.data.image_id) : (await sql`select id from namche.images where id=${data.data.image_id} limit 1`).length;
+      if (!image) return { ok: false, message: 'That image id does not exist. Upload or choose an existing image first.' };
     }
-    await sql`insert into namche.menu_items ${sql({ id: base.id, ...data.data })} on conflict(id) do update set ${sql({ ...data.data, updated_at: new Date() })}`;
-    const saved = (await sql<MenuItem[]>`select * from namche.menu_items where id=${base.id}`)[0];
+    if (useMySQL) await catalog.saveItem({ id:base.id, ...data.data });
+    else await sql`insert into namche.menu_items ${sql({ id: base.id, ...data.data })} on conflict(id) do update set ${sql({ ...data.data, updated_at: new Date() })}`;
+    const saved = await getItem(base.id);
     return { ok: true, message: existing ? 'Menu item updated.' : 'Menu item created.', item: saved };
   }
 
@@ -254,12 +259,12 @@ async function runOwnerTool(name: string, rawArgs: unknown, attachment: { type: 
     if (!args.success) return { ok: false, message: args.error.issues[0]?.message || 'Invalid visibility change.' };
     if (!args.data.confirmed) return { ok: false, requires_confirmation: true, message: 'The owner must confirm this visibility change.' };
     if (args.data.available === undefined && args.data.featured === undefined) return { ok: false, message: 'Choose Available or Featured before saving.' };
-    const rows = await sql<MenuItem[]>`select * from namche.menu_items where id=${args.data.id} limit 1`;
-    if (!rows.length) return { ok: false, message: 'I could not find that menu item id.' };
-    const item = rows[0];
+    const item = await getItem(args.data.id);
+    if (!item) return { ok: false, message: 'I could not find that menu item id.' };
     const available = args.data.available ?? item.available;
     const featured = args.data.featured ?? item.featured;
-    await sql`update namche.menu_items set available=${available},featured=${featured},updated_at=now() where id=${args.data.id}`;
+    if (useMySQL) await catalog.setVisibility(item.id,available,featured);
+    else await sql`update namche.menu_items set available=${available},featured=${featured},updated_at=now() where id=${args.data.id}`;
     return { ok: true, message: 'Menu visibility saved.', item: { ...item, available, featured } };
   }
 
@@ -270,8 +275,7 @@ async function runOwnerTool(name: string, rawArgs: unknown, attachment: { type: 
     if (!parsedArgs.success) return { ok: false, message: 'Invalid image upload request.' };
     const itemId = parsedArgs.data.menu_item_id;
     if (itemId) {
-      const rows = await sql`select id from namche.menu_items where id=${itemId} limit 1`;
-      if (!rows.length) return { ok: false, message: 'That menu item id does not exist. The image was not saved.' };
+      if (!await getItem(itemId)) return { ok: false, message: 'That menu item id does not exist. The image was not saved.' };
     }
     let imageId: string;
     try {
@@ -280,7 +284,8 @@ async function runOwnerTool(name: string, rawArgs: unknown, attachment: { type: 
       return { ok: false, message: error instanceof Error ? error.message : 'The image could not be uploaded.' };
     }
     if (itemId) {
-      await sql`update namche.menu_items set image_id=${imageId},updated_at=now() where id=${itemId}`;
+      if (useMySQL) await catalog.setPhoto(itemId,imageId);
+      else await sql`update namche.menu_items set image_id=${imageId},updated_at=now() where id=${itemId}`;
     }
     return { ok: true, message: 'Image uploaded.', image_id: imageId };
   }
