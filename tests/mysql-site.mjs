@@ -8,7 +8,7 @@ import next from 'next';
 // Dedicated empty loopback test database only. No SMTP or live AI traffic.
 const url = new URL(process.env.TEST_LOCAL_MYSQL);
 assert.equal(url.hostname,'127.0.0.1');
-assert.equal(url.pathname,'/local_staff');
+assert.match(url.pathname,/^\/local_staff(?:_[a-z0-9]+)?$/);
 assert.equal(url.search,'');
 const db = await mysql.createConnection(url.href);
 assert.deepEqual((await db.query('SHOW TABLES'))[0],[]);
@@ -20,6 +20,7 @@ Object.assign(process.env,{
 const fetchLocal=globalThis.fetch;
 globalThis.fetch=async (url,opts)=>{
   const target=new URL(url.url??url);
+  if (target.host==='data.accentapi.com') return new Response(null,{status:503});
   if (['api.groq.com','openrouter.ai'].includes(target.host)) {
     const body=JSON.parse(opts?.body ?? await url.clone().text());
     const isOwner=target.host==='openrouter.ai';
@@ -53,6 +54,8 @@ try {
   assert.equal((await query('SELECT * FROM menu_items')).length,source.length);
   assert.equal((await query('SELECT COUNT(*) n FROM images WHERE LENGTH(data)>0'))[0].n,
     (await query('SELECT image_count FROM menu_import'))[0].image_count);
+  assert.match(await request('/'),/KIND WORDS FROM OUR TABLE/);
+  assert.equal((await query('SELECT COUNT(*) n FROM reviews r JOIN images i ON i.id=r.image_id'))[0].n,5);
   assert.equal((await request('/api/reservations/availability')).historyPending,false);
   const password=randomBytes(18).toString('hex');
   const salt=randomBytes(16).toString('hex');

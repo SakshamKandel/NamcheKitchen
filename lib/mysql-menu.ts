@@ -40,7 +40,7 @@ async function initialize() {
   for (const ddl of schema) await db.query(ddl);
   if ((await rows(db,'SELECT id FROM menu_import WHERE id=1')).length) return db;
   const folder = join(process.cwd(), 'public', 'photos');
-  const photos = await Promise.all((await readdir(folder)).filter(f => /^[a-z0-9-]+\.webp$/.test(f))
+  const photos = await Promise.all((await readdir(folder)).filter(f => /^[a-z0-9-]+\.webp$/.test(f) && !f.startsWith('review-'))
     .map(async file => ({ id: file.slice(0,-5), data: await readFile(join(folder,file)) })));
   if (!sourceMenu.length || sourceMenu.some(i => i.image_id && !photos.some(p => p.id === i.image_id))) {
     throw new Error('Restaurant menu assets are incomplete');
@@ -78,7 +78,7 @@ export async function menuItem(id: string) {
 }
 
 export async function imageIds() {
-  return (await rows(await menuDb(),'SELECT id FROM images ORDER BY id')).map(r => String(r.id));
+  return (await rows(await menuDb(),"SELECT id FROM images WHERE id NOT LIKE 'review-%' ORDER BY id")).map(r => String(r.id));
 }
 
 export async function imageExists(id: string) {

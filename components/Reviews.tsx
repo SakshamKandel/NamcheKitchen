@@ -18,7 +18,9 @@ type Feed = {
 const DEFAULT_GOOGLE_LINK = 'https://www.google.com/maps/search/?api=1&query=Namche%20Kitchen&query_place_id=ChIJA3B5pfMFzkwRMFNBdR2xHxE';
 
 async function getGoogleReviews() {
-  const dbRows = await sql<{ id: string; name: string; text: string; rating: number }[]>`
+  const dbRows = process.env.BOOKING_MYSQL_URL
+    ? await (await import('@/lib/mysql-reviews')).savedReviews().catch(() => [])
+    : await sql<{ id: string; name: string; text: string; rating: number }[]>`
     select id, name, coalesce(nullif(body, ''), excerpt) as text, rating
     from namche.reviews
     order by sort_order

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { reviews } from './source-reviews.mjs';
 import { slug, sourceMenu } from './source-menu.mjs';
 
 // Build only from the published restaurant assets. No database or credentials required.
@@ -29,6 +30,10 @@ for (const file of await fs.readdir('assets/namche-bar')) {
   if (file.endsWith('.webp')) await fs.copyFile(path.join('assets/namche-bar', file), path.join(output, file));
 }
 
+for (const review of reviews) {
+  await sharp(path.join('Reviews',review.file)).resize(120,120).webp({quality:90})
+    .toFile(path.join(output,'review-'+review.id+'.webp'));
+}
 const items = await sourceMenu(assets);
 for (const item of items) {
   item.available = true;
