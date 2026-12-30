@@ -22,7 +22,7 @@ async function getGoogleReviews() {
     select id, name, coalesce(nullif(body, ''), excerpt) as text, rating
     from namche.reviews
     order by sort_order
-  `;
+  `.catch(() => []);
 
   const nancyRow = dbRows.find(row => row.id === 'nancy-worsfold' || /nancy\s+worsfold/i.test(row.name));
   const pinnedNancy: GoogleReview | null = nancyRow
@@ -41,6 +41,7 @@ async function getGoogleReviews() {
   try {
     const response = await fetch('https://data.accentapi.com/feed/25717250.json?nocache=' + Date.now(), {
       cache: 'no-store',
+      signal: AbortSignal.timeout(3500),
     });
     if (response.ok) {
       const feed = (await response.json()) as Feed;
@@ -109,6 +110,7 @@ async function getGoogleReviews() {
 
 export default async function Reviews() {
   const { summary, reviews } = await getGoogleReviews();
+  if (!reviews.length) return null;
   return (
     <section className="review-section">
       <div className="section-heading">

@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { getMenu } from '@/lib/db';
+import { getPublicMenu } from '@/lib/public-menu';
+import MenuAvailability from './MenuAvailability';
 import { RESERVATIONS_ENABLED } from '@/lib/features';
 import PageSections from './PageSections';
 import NamcheBarSign from './NamcheBarSign';
@@ -7,7 +8,8 @@ import NamcheBarExplorer from './NamcheBarExplorer';
 import styles from './NamcheBarPageContent.module.css';
 
 export default async function NamcheBarPageContent() {
-  const drinks = (await getMenu('drink')).filter(item => !/^wines?$/i.test(item.category.trim()));
+  const { items, fallback } = await getPublicMenu('drink');
+  const drinks = items.filter(item => !/^wines?$/i.test(item.category.trim()));
 
   return (
     <>
@@ -26,15 +28,15 @@ export default async function NamcheBarPageContent() {
           <div className={styles.gallery}>
             <figure className={styles.photoCard}>
               <img
-                src="/api/images/namche-bar-live"
-                alt="Our bartender pouring drinks for guests at Namche Bar"
+                src={fallback ? '/api/images/bar-collage-pour-trio-v2' : '/api/images/namche-bar-live'}
+                alt="Bartender pouring drinks at the bar"
               />
               <figcaption>Our bartender pouring fresh at Namche Bar</figcaption>
             </figure>
             <figure className={styles.photoCard}>
               <img
-                src="/api/images/namche-bar-interior"
-                alt="Namche Bar counter, stools, and Himalayan dining room"
+                src={fallback ? '/api/images/bar-collage-namche-drinks-v2' : '/api/images/namche-bar-interior'}
+                alt={fallback ? 'Drinks at Namche Bar' : 'Namche Bar counter, stools, and Himalayan dining room'}
               />
               <figcaption>1230 Wellington St. W · Dine-In Lounge &amp; Bar</figcaption>
             </figure>
@@ -54,6 +56,7 @@ export default async function NamcheBarPageContent() {
         )}
       </div>
 
+      {fallback && <MenuAvailability />}
       <NamcheBarExplorer items={drinks} />
       <PageSections page="drinks" />
     </>

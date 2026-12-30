@@ -2,14 +2,14 @@ import HeroImage from '@/components/HeroImage';
 import PageSections from '@/components/PageSections';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { getMenu } from '@/lib/db';
+import { getPublicMenu } from '@/lib/public-menu';
 import { TableCTA, money } from '@/components/Shared';
 import Reviews from '@/components/Reviews';
 import NamcheBarSpotlight from '@/components/NamcheBarSpotlight';
 import { RESERVATIONS_ENABLED } from '@/lib/features';
 export const dynamic = 'force-dynamic';
 export default async function Home() {
-  const menu = await getMenu();
+  const { items: menu, fallback } = await getPublicMenu('food');
   const featured = menu.filter(x => x.featured).slice(0, 4);
   return (
     <>
@@ -44,7 +44,7 @@ export default async function Home() {
       </section>
       <section id="welcome" className="welcome section-pad">
         <div className="welcome-photo">
-          <img src="/api/images/welcome-food" alt="A Nepali Khaja Set platter, ready to share" loading="lazy" />
+          <img src="/api/images/welcome-food" alt="A selection of Nepali dishes to share" loading="lazy" />
         </div>
         <div>
           <h2>
@@ -63,7 +63,7 @@ export default async function Home() {
           </Link>
         </div>
       </section>
-      <NamcheBarSpotlight />
+      <NamcheBarSpotlight fallback={fallback} />
       <section className="allergy-notice section-pad" aria-labelledby="allergy-title">
         <div>
           <span className="eyebrow">DINING WITH CARE</span>
@@ -104,7 +104,7 @@ export default async function Home() {
               </div>
               <div className="dish-title">
                 <h3>{item.name}</h3>
-                <span>{money(item.price)}</span>
+                {!fallback && <span>{money(item.price)}</span>}
               </div>
               <div className="dish-bottom">
                 <span>{item.category}</span>
@@ -154,10 +154,10 @@ export default async function Home() {
             Discover our catering <ArrowUpRight size={19} />
           </Link>
         </div>
-        <img src="/api/images/catering-bitroot" alt="Hakka noodles prepared at Namche Kitchen" loading="lazy" />
+        <img src="/api/images/catering-bitroot" alt="Beetroot salad prepared at Namche Kitchen" loading="lazy" />
       </section>
       <PageSections page="home" />
-      <Reviews />
+      {!fallback && <Reviews />}
       <TableCTA />
     </>
   );

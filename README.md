@@ -1,6 +1,6 @@
 # Namche Kitchen
 
-Next.js 16 / React 19 / Node.js restaurant website. Neon Postgres is the only persistent store: menu items, categories, image bytes, selected Google reviews, staff accounts, sessions, reservation requests, and rate limits.
+Next.js 16 / React 19 / Node.js restaurant website. Neon Postgres stores live menu items, categories, staff uploads, selected Google reviews, staff accounts, sessions, reservation requests, and rate limits.
 
 ## Run
 
@@ -10,6 +10,12 @@ npm run dev
 ```
 
 The development site opens at http://localhost:3000. Production: `npm run build` then `npm start`.
+
+## Public site during a database outage
+
+Use `npm run build` as the Hostinger build command. Both the build and dev scripts run `scripts/prepare-public.mjs` first. This creates optimized photos in `public/photos` and a server-side backup menu from the restaurant's source files in `Menus/`. Keep those files current when the printed menu changes. Bundled image IDs are served directly by the web host. Other photos are fetched from Neon and cached in server memory for up to one day (16 MiB per process).
+
+If a menu query fails, guests see the saved menu with a warning. It can differ from staff edits. Live data returns automatically after recovery, with a 30-second retry interval for quota errors. Booking, chat, and staff operations still require Neon. To test without database access, start a production build on port 3541 with all three database URLs set to an unreachable local address and run `node tests/public-outage.mjs`.
 
 ## Neon
 

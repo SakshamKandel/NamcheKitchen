@@ -267,7 +267,7 @@ export default function ReservationForm() {
           {availabilityStatus === 'loading' && <p role="status">Checking reservation availability…</p>}
           {availabilityStatus === 'error' && (
             <div role="alert">
-              <p>We couldn’t check availability. Please retry before sending your request. Your details will stay here.</p>
+              <p>We couldn’t check availability. Call <a href="tel:+16137611616">(613) 761-1616</a> to book, or try again. Your details will stay here.</p>
               <button type="button" className={styles.retry} onClick={() => void refreshAvailability()}>
                 Retry availability
               </button>

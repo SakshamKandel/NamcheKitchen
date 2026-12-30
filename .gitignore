@@ -1,5 +1,7 @@
 node_modules/
 .next/
+public/photos/
+lib/source-menu.json
 .env*
 !.env.example
 .neon

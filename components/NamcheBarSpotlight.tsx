@@ -4,7 +4,7 @@ import { FLOOR_PLAN_ENABLED, RESERVATIONS_ENABLED } from '@/lib/features';
 import NamcheBarSign from './NamcheBarSign';
 import styles from './NamcheBarSpotlight.module.css';
 
-export default function NamcheBarSpotlight() {
+export default function NamcheBarSpotlight({ fallback }: { fallback: boolean }) {
   return (
     <section className={`${styles.section} section-pad`} aria-labelledby="namche-bar-spotlight-title">
       <div className={styles.grid}>
@@ -41,15 +41,15 @@ export default function NamcheBarSpotlight() {
         <div className={styles.media}>
           <div className={styles.mainPhotoWrap}>
             <img
-              src="/api/images/namche-bar-live"
-              alt="Guests enjoying drinks and Nepali dishes at Namche Bar with our bartender"
+              src={fallback ? '/api/images/bar-collage-pour-trio-v2' : '/api/images/namche-bar-live'}
+              alt={fallback ? 'Bartender pouring drinks' : 'Guests enjoying drinks and Nepali dishes at Namche Bar with our bartender'}
               loading="lazy"
             />
           </div>
           <div className={styles.insetPhotoWrap}>
             <img
-              src="/api/images/namche-bar-interior"
-              alt="Namche Bar counter and stools inside Namche Kitchen on Wellington Street West"
+              src={fallback ? '/api/images/bar-collage-namche-drinks-v2' : '/api/images/namche-bar-interior'}
+              alt={fallback ? 'Drinks at Namche Bar' : 'Namche Bar counter and stools inside Namche Kitchen on Wellington Street West'}
               loading="lazy"
             />
           </div>
