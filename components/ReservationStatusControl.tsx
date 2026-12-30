@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import styles from './ReservationStatusControl.module.css';
 
 type Props = {
+  confirmationPaused?: boolean;
   reservation: { id: string; status: string; cancellation_note?: string };
   disabled: boolean;
   onUpdate: (id: string, status: string, cancellationNote?: string) => Promise<boolean>;
 };
 
-export default function ReservationStatusControl({ reservation, disabled, onUpdate }: Props) {
+export default function ReservationStatusControl({ reservation, disabled, onUpdate, confirmationPaused }: Props) {
   const [cancelling, setCancelling] = useState(false);
   const [note, setNote] = useState('');
   const noteInput = useRef<HTMLTextAreaElement>(null);
@@ -29,7 +30,7 @@ export default function ReservationStatusControl({ reservation, disabled, onUpda
           void onUpdate(reservation.id, event.target.value);
         }
       }}>
-        {['pending', 'confirmed', 'cancelled', 'completed'].map(status => <option key={status}>{status}</option>)}
+        {['pending', 'confirmed', 'cancelled', 'completed'].map(status => <option key={status} disabled={confirmationPaused && status === 'confirmed'}>{status}</option>)}
       </select>
     </label>
     {cancelling && <form className={styles.form} onSubmit={async event => {

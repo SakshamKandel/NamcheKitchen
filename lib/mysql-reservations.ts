@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { PoolConnection } from 'mysql2/promise';
 import type { z } from 'zod';
 import type { reservationSchema } from './validation';
-import { bookingDatabase, bookingWrite, historyPending, rows } from './booking-mysql';
+import { bookingDatabase, bookingWrite, historyPending, mysqlWrite, rows } from './booking-mysql';
 import { timesOverlap } from './floor-plan';
 
 function seats(value: string | string[]) {
@@ -101,7 +101,7 @@ export function mysqlStatus(id: string, status: string, note: string) {
 }
 
 export function mysqlBookingLimit(key: string, max: number, minutes: number) {
-  return bookingWrite(async tx => {
+  return mysqlWrite(async tx => {
     await tx.execute('DELETE FROM booking_limits WHERE expires_at<=UTC_TIMESTAMP()');
     await tx.execute(`INSERT INTO booking_limits (bucket,hits,expires_at) VALUES (?,1,TIMESTAMPADD(MINUTE,?,UTC_TIMESTAMP()))
       ON DUPLICATE KEY UPDATE hits=hits+1`, [key, minutes]);

@@ -4,6 +4,13 @@ import { sql } from './db';
 export const useMySQL = Boolean(process.env.BOOKING_MYSQL_URL);
 
 const tables = [
+  `CREATE TABLE IF NOT EXISTS staff_accounts (
+    id VARCHAR(64) PRIMARY KEY, username VARCHAR(100) NOT NULL UNIQUE, password_hash VARCHAR(200) NOT NULL
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`,
+  `CREATE TABLE IF NOT EXISTS staff_sessions (
+    token_hash CHAR(64) PRIMARY KEY, admin_id VARCHAR(64) NOT NULL, expires_at DATETIME NOT NULL,
+    INDEX expiry (expires_at), FOREIGN KEY (admin_id) REFERENCES staff_accounts(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`,
   `CREATE TABLE IF NOT EXISTS booking_import (
     id TINYINT PRIMARY KEY, imported_at DATETIME(6), reservation_count INT, closure_count INT
   ) ENGINE=InnoDB`,
@@ -116,10 +123,20 @@ async function importHistory(db: Pool) {
   imported = true;
 }
 
-export async function bookingDatabase() {
+// Staff authentication must work even before the Neon history can be read.
+export async function mysqlDatabase() {
   const db = pool ??= connect();
   setup ??= prepare(db).catch(error => { setup = undefined; throw error; });
   await setup;
+  return db;
+}
+
+export async function mysqlWrite<T>(task: (tx: PoolConnection) => Promise<T>) {
+  return locked(await mysqlDatabase(), task);
+}
+
+export async function bookingDatabase() {
+  const db = await mysqlDatabase();
   if (!imported && Date.now() >= retryAt) {
     pending ??= importHistory(db).catch(error => {
       quotaBlocked = error?.code === '53000';

@@ -1,6 +1,6 @@
 # Namche Kitchen
 
-Next.js 16 / React 19 / Node.js restaurant website. Neon Postgres stores live menu items, categories, staff uploads, selected Google reviews, staff accounts and sessions. Hostinger MySQL stores reservations, closures and booking limits when configured.
+Next.js 16 / React 19 / Node.js restaurant website. Neon Postgres stores live menu items, categories, staff uploads, selected Google reviews and additional staff accounts. When configured, Hostinger MySQL stores the owner login and sessions, reservations, closures and booking limits.
 
 ## Run
 
@@ -15,7 +15,7 @@ The development site opens at http://localhost:3000. Production: `npm run build`
 
 Use `npm run build` as the Hostinger build command. Both the build and dev scripts run `scripts/prepare-public.mjs` first. This creates optimized photos in `public/photos` and a server-side backup menu from the restaurant's source files in `Menus/`. Keep those files current when the printed menu changes. Bundled image IDs are served directly by the web host. Other photos are fetched from Neon and cached in server memory for up to one day (16 MiB per process).
 
-If a menu query fails, guests see the saved menu with a warning. It can differ from staff edits. Live data returns automatically after recovery, with a 30-second retry interval for quota errors. Chat and staff sign-in still require Neon. To test without database access, start a production build on port 3541 with all three PostgreSQL URLs set to an unreachable local address, leave MySQL unset and run `node tests/public-outage.mjs`.
+If a menu query fails, guests see the saved menu with a warning. It can differ from staff edits. Live data returns automatically after recovery, with a 30-second retry interval for quota errors. Chat and additional Neon staff accounts still require Neon. To test without database access, start a production build on port 3541 with all three PostgreSQL URLs set to an unreachable local address, leave MySQL unset and run `node tests/public-outage.mjs`.
 
 ## Booking storage and historical import
 
@@ -23,7 +23,7 @@ Set the server-only variable `BOOKING_MYSQL_URL` to a dedicated empty MySQL/Mari
 
 The first booking or availability request prepares tables and attempts a single read-only snapshot of every Neon reservation and closed date. The import preserves UUIDs, Ottawa dates/times, seat assignments, statuses, notes and UTC timestamps. The transaction verifies imported IDs and dates before recording completion in `booking_import`. It sends no emails. During Neon quota suspension the form accepts pending requests for staff review. Opening the reservations page retries the import at most once a minute per worker. Other import errors block booking until resolved. MySQL errors never redirect writes to Neon.
 
-In hPanel, open the website's **Databases** page and choose **phpMyAdmin** for the booking database. The **reservations** table includes the latest requests. Check `SELECT imported_at, reservation_count, closure_count FROM booking_import WHERE id=1` to verify the historical import. A null timestamp means it is still pending. Review pending requests against the restored schedule before confirming. Normal staff tools require Neon authentication.
+In hPanel, open the website's **Databases** page and choose **phpMyAdmin** for the booking database. The **reservations** table includes the latest requests. Check `SELECT imported_at, reservation_count, closure_count FROM booking_import WHERE id=1` to verify the historical import. A null timestamp means it is still pending. Review pending requests against the restored schedule before confirming. The owner can access Reservations and Security during a Neon outage.
 
 For an isolated migration test, set `TEST_LOCAL_PG` and `TEST_LOCAL_MYSQL` to disposable loopback servers with database creation privileges and run `node tests/booking-mysql.mjs`. It creates and removes its own randomly named test databases.
 
@@ -39,7 +39,7 @@ For an existing installation, run `npm run db:migrate` before deploying changes.
 
 ## Staff
 
-Open `/admin`. Initial credentials are in the ignored `.credentials/admin.txt` file. Change the password in the Security tab after handoff. Passwords use salted scrypt; session tokens are random, hashed in the database, and stored in HTTP-only SameSite=Strict cookies (Secure in production). Sessions expire after eight hours. Password changes invalidate all sessions.
+Open `/admin`. With `BOOKING_MYSQL_URL`, the owner signs in as `admin` using the separately provisioned `staff_accounts` row with ID `owner`. The old Neon owner password and sessions cannot be used. Other staff accounts continue to use Neon. Change the password in the Security tab. Passwords use salted scrypt; session tokens are random, hashed in the database, and stored in HTTP-only SameSite=Strict cookies (Secure in production). Sessions expire after eight hours. Password changes invalidate all sessions.
 
 Staff can add/edit menu entries, change prices/descriptions/categories, upload or reuse photos, hide unavailable items, choose homepage features, and review/update reservation requests. To permanently delete an existing item, open its editor, click **Remove item**, then **Remove permanently**. **Keep item** cancels removal. Shared photos remain available for other dishes.
 
