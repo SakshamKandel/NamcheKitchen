@@ -8,6 +8,7 @@ import FloorPlan3D from './FloorPlan3D';
 import styles from './ReservationForm.module.css';
 
 type Availability = {
+  historyPending?: boolean;
   closedDates: string[];
   closures: { date: string; reason: string }[];
   today: string;
@@ -88,6 +89,7 @@ export default function ReservationForm() {
       }
       if (controller.signal.aborted) return;
       setAvailability({
+        historyPending: result.historyPending === true,
         closedDates: [...new Set<string>(result.closedDates)]
           .filter(date => date >= result.today && date <= result.maxDate)
           .sort(),
@@ -141,7 +143,7 @@ export default function ReservationForm() {
       ? `Please choose a date from ${formatDate(availability.today)} through ${formatDate(availability.maxDate)}.`
       : '';
   const closedDates = availability?.closedDates ?? [];
-  const hasAvailabilityNotice = availabilityStatus !== 'ready' || closedDates.length > 0;
+  const hasAvailabilityNotice = availabilityStatus !== 'ready' || closedDates.length > 0 || availability?.historyPending;
 
   const refreshBookedSeats = useCallback(async (date: string, time: string) => {
     if (!datePattern.test(date)) {
@@ -265,6 +267,10 @@ export default function ReservationForm() {
       {hasAvailabilityNotice && (
         <div className={styles.availability} id="reservation-availability" aria-live="polite">
           {availabilityStatus === 'loading' && <p role="status">Checking reservation availability…</p>}
+          {availability?.historyPending && (
+            <p role="status">We’re checking availability by hand. Your request is pending until our team confirms.
+              For an urgent booking, call <a href="tel:+16137611616">(613) 761-1616</a>.</p>
+          )}
           {availabilityStatus === 'error' && (
             <div role="alert">
               <p>We couldn’t check availability. Call <a href="tel:+16137611616">(613) 761-1616</a> to book, or try again. Your details will stay here.</p>

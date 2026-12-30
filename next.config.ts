@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 
 const config: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ['postgres'],
+  serverExternalPackages: ['postgres', 'mysql2'],
   // Only rewrite bundled IDs. Staff uploads still reach the dynamic image route.
   async rewrites() {
     return readdirSync('public/photos')

@@ -10,6 +10,8 @@ import {
   visibilitySchema,
 } from '@/lib/chat';
 import { sql, type MenuItem } from '@/lib/db';
+import { useMySQL } from '@/lib/booking-mysql';
+import { mysqlReservations } from '@/lib/mysql-reservations';
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 
@@ -202,7 +204,7 @@ async function runOwnerTool(name: string, rawArgs: unknown, attachment: { type: 
   if (name === 'list_reservations') {
     const parsed = typeof rawArgs === 'object' && rawArgs !== null ? rawArgs as { limit?: unknown } : {};
     const limit = typeof parsed.limit === 'number' && Number.isInteger(parsed.limit) ? Math.min(100, Math.max(1, parsed.limit)) : 50;
-    const rows = await sql`select id,name,email,phone,to_char(date,'YYYY-MM-DD') as date,to_char(time,'HH24:MI') as time,guests,notes,status,created_at from namche.reservations order by date desc,time desc,created_at desc limit ${limit}`;
+    const rows = useMySQL ? await mysqlReservations(limit) : await sql`select id,name,email,phone,to_char(date,'YYYY-MM-DD') as date,to_char(time,'HH24:MI') as time,guests,notes,status,created_at from namche.reservations order by date desc,time desc,created_at desc limit ${limit}`;
     return { ok: true, reservations: rows };
   }
 
