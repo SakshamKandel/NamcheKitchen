@@ -1,4 +1,4 @@
-import { useMySQL, historyPending } from '@/lib/booking-mysql';
+import { useMySQL, historyPending, hasBookingHistory } from '@/lib/booking-mysql';
 import { mysqlReservations } from '@/lib/mysql-reservations';
 import { session } from '@/lib/auth';
 import { sql, type MenuItem } from '@/lib/db';
@@ -36,6 +36,7 @@ export default async function Admin() {
       menuAvailable={Boolean(menu)}
       historyPending={importing}
       independentBookings={useMySQL && !importing}
+      historyLoaded={hasBookingHistory()}
       bookingsAvailable={Boolean(bookings)}
       items={JSON.parse(JSON.stringify(menu?.items ?? []))}
       reservations={JSON.parse(JSON.stringify(bookings ?? []))}

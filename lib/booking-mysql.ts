@@ -42,6 +42,7 @@ let quotaBlocked = false;
 // Leave legacy imports off after the independent MySQL cutover.
 const importLegacy = process.env.IMPORT_NEON_HISTORY === 'true';
 export const historyPending = () => useMySQL && importLegacy && !imported;
+export const hasBookingHistory = () => imported;
 let retryAt = 0;
 let pending: Promise<void> | undefined;
 
