@@ -8,7 +8,7 @@ async function initialize() {
   const db = await mysqlDatabase();
   await db.query(`CREATE TABLE IF NOT EXISTS reviews (
     id VARCHAR(150) PRIMARY KEY, name VARCHAR(200) NOT NULL, excerpt TEXT NOT NULL,
-    body TEXT NOT NULL, rating TINYINT NOT NULL, image_id VARCHAR(150) NOT NULL, sort_order INT NOT NULL
+    body TEXT NOT NULL, rating TINYINT NOT NULL, image_id VARCHAR(150), sort_order INT NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
   const existing = new Set((await rows(db,'SELECT id FROM reviews')).map(r => r.id));
   const missing = reviews.filter(r => !existing.has(r.id));
