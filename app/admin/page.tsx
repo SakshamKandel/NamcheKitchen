@@ -22,7 +22,8 @@ async function loadMenu() {
 }
 
 export default async function Admin() {
-  if (!await session()) return <AdminLogin />;
+  const staff = await session();
+  if (!staff) return <AdminLogin />;
   const [menu, bookings] = await Promise.all([
     loadMenu().catch(() => null),
     (useMySQL ? mysqlReservations() : sql`select id,name,email,phone,to_char(date,'YYYY-MM-DD') as date,
@@ -37,6 +38,7 @@ export default async function Admin() {
       historyPending={importing}
       independentBookings={useMySQL && !importing}
       historyLoaded={hasBookingHistory()}
+      canMarket={useMySQL && staff.id === 'owner'}
       bookingsAvailable={Boolean(bookings)}
       items={JSON.parse(JSON.stringify(menu?.items ?? []))}
       reservations={JSON.parse(JSON.stringify(bookings ?? []))}

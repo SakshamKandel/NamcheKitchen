@@ -6,6 +6,7 @@ import { formatSeatSelection } from '@/lib/floor-plan';
 import { FLOOR_PLAN_ENABLED } from '@/lib/features';
 import FloorPlan3D from './FloorPlan3D';
 import styles from './ReservationForm.module.css';
+import { address, signup } from '@/lib/marketing-shared';
 
 type Availability = {
   historyPending?: boolean;
@@ -204,6 +205,7 @@ export default function ReservationForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...data,
+            marketingOptIn: data.marketingOptIn === 'yes',
           guests,
           seat_ids: FLOOR_PLAN_ENABLED ? selectedSeatIds : [],
         }),
@@ -447,9 +449,12 @@ export default function ReservationForm() {
         Website
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
+      <label className={styles.offers}>
+        <input type="checkbox" name="marketingOptIn" value="yes"/>
+        <span>{signup}<small>Optional · {address} · (613) 761-1616</small></span>
+      </label>
       <p className="form-note">
-        Your contact details are used to manage your booking. We may also send you occasional promotional emails,
-        special offers, and updates from Namche Kitchen—you can opt out at any time. <a href="/privacy">Privacy policy</a>
+        We use your contact details to manage your booking. Promotional emails are optional. <a href="/privacy">Privacy policy</a>
       </p>
       {error && (
         <p className="form-error" role="alert">

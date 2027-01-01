@@ -50,7 +50,9 @@ export async function mysqlBookedSeats(date: string, time?: string) {
   return [...new Set((await activeSeats(date, time)).flatMap(r => r.seats))];
 }
 
-export function mysqlCreate(data: z.infer<typeof reservationSchema>, table: string | null, selected: string[]) {
+export async function mysqlCreate(data: z.infer<typeof reservationSchema>, table: string | null, selected: string[], optIn=false) {
+  const marketing = optIn ? await import('./marketing-store') : null;
+  if (marketing) await marketing.marketingDb();
   return bookingWrite(async tx => {
     const [closure] = await rows(tx, 'SELECT public_reason FROM reservation_closures WHERE date=?', [data.date]);
     if (closure) return { id: null, closedReason: String(closure.public_reason) };
@@ -62,6 +64,7 @@ export function mysqlCreate(data: z.infer<typeof reservationSchema>, table: stri
       (id,name,email,phone,date,time,guests,notes,cancellation_note,table_id,seat_ids,created_at)
       VALUES (?,?,?,?,?,?,?,?,'',?,?,UTC_TIMESTAMP(6))`,
       [id,data.name,data.email.toLowerCase(),data.phone,data.date,data.time,data.guests,data.notes,table,JSON.stringify(selected)]);
+    if (marketing) await marketing.bookingConsent(tx,data.email,id);
     return { id, closedReason: null };
   });
 }

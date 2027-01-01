@@ -32,7 +32,8 @@ export async function POST(request:Request) {
       return Response.json({error:'Too many requests. Please call us to arrange your table.'},{status:429});
     }
     // Recheck under the date lock in case staff closed it after the early check.
-    const { id, closedReason, tableTaken, tableError } = await createReservationResult(data);
+    const optIn = (input as {marketingOptIn?:unknown}).marketingOptIn === true;
+    const { id, closedReason, tableTaken, tableError } = await createReservationResult(data, optIn);
     if (tableError) return Response.json({ error: tableError }, { status: 400 });
     if (tableTaken) {
       return Response.json(

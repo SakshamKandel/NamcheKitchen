@@ -65,6 +65,7 @@ export async function createReservation(data: ReservationInput): Promise<string 
 /** Capture the public explanation and seat lock under the same date lock as the booking. */
 export async function createReservationResult(
   data: ReservationInput,
+  marketingOptIn = false,
 ): Promise<{ id: string | null; closedReason: string | null; tableTaken?: boolean; tableError?: string }> {
   const seatIds = normalizeSeatIds(data.seat_ids);
   if (seatIds.length > data.guests) {
@@ -75,7 +76,7 @@ export async function createReservationResult(
     };
   }
   const tableId = summarizeTableGroup(seatIds) || (data.table_id && data.table_id.trim() ? data.table_id.trim() : null);
-  if (useMySQL) return mysqlCreate(data, tableId, seatIds);
+  if (useMySQL) return mysqlCreate(data, tableId, seatIds, marketingOptIn);
 
   return sql.begin(async tx => {
     await tx`select pg_advisory_xact_lock(748230, ${data.date}::date - date '2000-01-01')`;
